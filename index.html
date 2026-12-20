@@ -4,22 +4,24 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
     <title>Magic Christmas · 粒子圣诞树</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="preload" as="audio" href="assets/music.m4a" />
-    <link rel="preload" as="image" href="assets/photo-01.jpg" />
-    <link rel="preload" as="image" href="assets/photo-02.jpg" />
-    <link rel="preload" as="image" href="assets/photo-03.jpg" />
-    <link rel="preload" as="image" href="assets/photo-04.jpg" />
-    <link rel="preload" as="image" href="assets/photo-05.jpg" />
-    <link rel="preload" as="image" href="assets/photo-06.jpg" />
-    <link rel="preload" as="image" href="assets/photo-07.jpg" />
-    <link rel="preload" as="image" href="assets/photo-08.jpg" />
-    <link rel="preload" as="image" href="assets/photo-09.jpg" />
-    <link rel="preload" as="image" href="assets/photo-10.jpg" />
+    <link rel="preload" as="audio" href="assets/music.m4a?v=20261220m2" />
+    <link rel="preload" as="image" href="assets/photo-01.jpg?v=20261220m2" />
+    <link rel="preload" as="image" href="assets/photo-02.jpg?v=20261220m2" />
+    <link rel="preload" as="image" href="assets/photo-03.jpg?v=20261220m2" />
+    <link rel="preload" as="image" href="assets/photo-04.jpg?v=20261220m2" />
+    <link rel="preload" as="image" href="assets/photo-05.jpg?v=20261220m2" />
+    <link rel="preload" as="image" href="assets/photo-06.jpg?v=20261220m2" />
+    <link rel="preload" as="image" href="assets/photo-07.jpg?v=20261220m2" />
+    <link rel="preload" as="image" href="assets/photo-08.jpg?v=20261220m2" />
+    <link rel="preload" as="image" href="assets/photo-09.jpg?v=20261220m2" />
+    <link rel="preload" as="image" href="assets/photo-10.jpg?v=20261220m2" />
     <style>
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -305,6 +307,15 @@
         font-size: 13px; letter-spacing: .12em; opacity: 0; pointer-events: none;
         transition: opacity .35s, transform .35s; max-width: calc(100vw - 32px); text-align: center; }
       .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .sound-hint { position: fixed; z-index: 12; left: 50%;
+        bottom: calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+        transform: translateX(-50%) translateY(8px); padding: 9px 20px; border-radius: 999px;
+        background: rgba(30,14,46,.72); border: 1px solid rgba(242,195,213,.5); color: #ffe3ee;
+        font-size: 12.5px; letter-spacing: .18em; white-space: nowrap; pointer-events: none;
+        opacity: 0; visibility: hidden; transition: opacity .5s, transform .5s, visibility .5s;
+        animation: soundHintPulse 2.6s ease-in-out infinite; }
+      .sound-hint.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+      @keyframes soundHintPulse { 50% { border-color: rgba(255,183,213,.95); } }
       #exitClean { position: fixed; z-index: 12; top: calc(16px + env(safe-area-inset-top,0px));
         right: 18px; display: none; }
       body.clean #exitClean { display: block; opacity: 1; pointer-events: auto; }
@@ -343,6 +354,7 @@
         .cam .result { font-size: 10px; padding: 5px 7px; }
         .gesture-hud { top: calc(178px + env(safe-area-inset-top,0px)); font-size: 11.5px;
           padding: 7px 13px; letter-spacing: .04em; }
+        .sound-hint { bottom: calc(62px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); font-size: 11.5px; }
         .memory-bar { bottom: calc(62px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
           left: auto; right: 10px; transform: translateY(8px); gap: 8px; }
         .memory-bar.show { transform: translateY(0); }
@@ -358,7 +370,7 @@
     </style>
     <script>
       /* Background music, sound only: the track extracted from the
-         video Melody sent (assets/music.m4a, 2:17, loops). No other music.
+         video Melody sent (assets/music.m4a?v=20261220m2, 2:17, loops). No other music.
          Exactly ONE <audio> element, looping. (An earlier two-element
          crossfade let the second copy autoplay on phones and the two
          tracks overlapped.) No player, cover, button or link is
@@ -368,7 +380,7 @@
          sound in from the top — no button to find. */
       (function () {
         "use strict";
-        var SRC = "assets/music.m4a";
+        var SRC = "assets/music.m4a?v=20261220m2";
         var TARGET = 0.72;
         var a = new Audio();
         a.src = SRC;
@@ -378,6 +390,20 @@
         a.setAttribute("playsinline", "");
         a.setAttribute("autoplay", "");
         var audible = false, resumeOnShow = false;
+        /* Once a real touch has tried to unlock sound, NOTHING may
+           mute the track again: a stray focus/pageshow/canplay
+           retry racing the touch used to re-mute it on phones, so
+           the music silently never came in. */
+        var gestureSeen = false, unlocking = false, hintEl = null;
+        function showHint() {
+          if (audible) return;
+          if (!hintEl) hintEl = document.getElementById("soundHint");
+          if (hintEl) hintEl.classList.add("show");
+        }
+        function hideHint() {
+          if (!hintEl) hintEl = document.getElementById("soundHint");
+          if (hintEl) hintEl.classList.remove("show");
+        }
         var volCtrl = false;
         try {
           a.volume = 0.5;
@@ -396,23 +422,28 @@
           }, 50);
         }
         function onAudible() {
+          unlocking = false;
+          hideHint();
           if (audible) return;
           audible = true;
           fadeIn();
         }
         function attempt() {
-          if (audible || document.hidden) return;
+          if (audible || gestureSeen || document.hidden) return;
           a.muted = false;
           if (volCtrl) a.volume = 0.34;
           var pr = a.play();
           if (pr && pr.then) {
             pr.then(onAudible).catch(function () {
-              /* audible autoplay refused: roll muted so the first
-                 touch only has to unmute, with no loading wait */
-              if (audible) return;
+              /* audible autoplay refused (phones always refuse
+                 before a touch): roll muted so the first touch
+                 only has to unmute, with no loading wait, and
+                 quietly invite that touch */
+              if (audible || gestureSeen) return;
               a.muted = true;
               var pr2 = a.play();
               if (pr2 && pr2.catch) pr2.catch(function () {});
+              showHint();
             });
           } else onAudible();
         }
@@ -421,13 +452,24 @@
         window.addEventListener("pageshow", attempt);
         window.addEventListener("focus", attempt);
         function firstTouch() {
-          if (audible) return;
+          /* pointerdown+touchstart+touchend+click all fire for one
+             tap; only the first may touch the element, the rest
+             would re-seek and abort the pending play() */
+          if (audible || unlocking) return;
+          gestureSeen = true;
+          unlocking = true;
+          hideHint();
           if (a.currentTime > 1.5) { try { a.currentTime = 0; } catch (e) {} }
           a.muted = false;
           if (volCtrl) a.volume = 0.34;
           var pr = a.play();
-          if (pr && pr.then) pr.then(onAudible).catch(function () {});
-          else onAudible();
+          if (pr && pr.then) {
+            pr.then(onAudible).catch(function () {
+              /* stay unmuted and let the next touch retry */
+              unlocking = false;
+              showHint();
+            });
+          } else onAudible();
         }
         ["pointerdown", "touchstart", "touchend", "mousedown", "keydown", "click"].forEach(function (ev) {
           document.addEventListener(ev, firstTouch, { passive: true, capture: true });
@@ -439,9 +481,17 @@
           } else if (resumeOnShow) {
             resumeOnShow = false;
             a.play();
+          } else if (gestureSeen && !audible) {
+            showHint();
           } else {
             attempt();
           }
+        });
+        document.addEventListener("DOMContentLoaded", function () {
+          hintEl = document.getElementById("soundHint");
+          /* if audible autoplay has not landed shortly after open,
+             invite the one touch phones require */
+          setTimeout(showHint, 1400);
         });
       })();
     </script>
@@ -534,6 +584,7 @@
 
     <button class="btn small" id="exitClean" type="button">退出观赏</button>
     <div class="toast" id="toast"></div>
+    <div class="sound-hint ui" id="soundHint" aria-hidden="true">♪&nbsp; 轻触任意处，音乐响起</div>
     <input type="file" id="fileInput" accept="image/*" multiple />
 
     <script>
@@ -1429,16 +1480,16 @@
            hanging; the painted placeholder stays only if a file fails.
            Uploading still replaces them one by one from the first slot. */
         var BAKED_PHOTOS = [
-          ["assets/photo-01.jpg", "side by side"],
-          ["assets/photo-02.jpg", "double peace"],
-          ["assets/photo-03.jpg", "warm hands"],
-          ["assets/photo-04.jpg", "on the road"],
-          ["assets/photo-05.jpg", "matcha date"],
-          ["assets/photo-06.jpg", "for you"],
-          ["assets/photo-07.jpg", "city light"],
-          ["assets/photo-08.jpg", "afternoon out"],
-          ["assets/photo-09.jpg", "silly us"],
-          ["assets/photo-10.jpg", "my favorite"]
+          ["assets/photo-01.jpg?v=20261220m2", "side by side"],
+          ["assets/photo-02.jpg?v=20261220m2", "double peace"],
+          ["assets/photo-03.jpg?v=20261220m2", "warm hands"],
+          ["assets/photo-04.jpg?v=20261220m2", "on the road"],
+          ["assets/photo-05.jpg?v=20261220m2", "matcha date"],
+          ["assets/photo-06.jpg?v=20261220m2", "for you"],
+          ["assets/photo-07.jpg?v=20261220m2", "city light"],
+          ["assets/photo-08.jpg?v=20261220m2", "afternoon out"],
+          ["assets/photo-09.jpg?v=20261220m2", "silly us"],
+          ["assets/photo-10.jpg?v=20261220m2", "my favorite"]
         ];
         BAKED_PHOTOS.forEach(function (entry, i) {
           if (!photos[i]) return;
@@ -1446,6 +1497,13 @@
           img.onload = function () {
             photos[i].bakedImg = img;
             redrawWithImage(photos[i], img, entry[1]);
+          };
+          /* a flaky mobile fetch must not leave the painted
+             placeholder hanging: retry once past any stale cache */
+          img.onerror = function () {
+            if (img.dataset.retried) return;
+            img.dataset.retried = "1";
+            img.src = entry[0] + "&retry=1";
           };
           img.src = entry[0];
         });
@@ -3122,7 +3180,7 @@
           var photos = [];
           for (var m = 1; m <= 10; m++) {
             var img = new Image();
-            img.src = "assets/photo-" + (m < 10 ? "0" : "") + m + ".jpg";
+            img.src = "assets/photo-" + (m < 10 ? "0" : "") + m + ".jpg?v=20261220m2";
             photos.push(img);
           }
           var spread = 0, spreadTarget = 0, rot = 0.6, rotVel = 0.12;
