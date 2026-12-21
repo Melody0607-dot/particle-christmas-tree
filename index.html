@@ -9,17 +9,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="preload" as="audio" href="assets/music.m4a?v=2" />
-    <link rel="preload" as="image" href="assets/photo-01.jpg" />
-    <link rel="preload" as="image" href="assets/photo-02.jpg" />
-    <link rel="preload" as="image" href="assets/photo-03.jpg" />
-    <link rel="preload" as="image" href="assets/photo-04.jpg" />
-    <link rel="preload" as="image" href="assets/photo-05.jpg" />
-    <link rel="preload" as="image" href="assets/photo-06.jpg" />
-    <link rel="preload" as="image" href="assets/photo-07.jpg" />
-    <link rel="preload" as="image" href="assets/photo-08.jpg" />
-    <link rel="preload" as="image" href="assets/photo-09.jpg" />
-    <link rel="preload" as="image" href="assets/photo-10.jpg" />
+    <link rel="preload" as="image" href="assets/christmas-01.jpg" />
+    <link rel="preload" as="image" href="assets/christmas-02.jpg" />
+    <link rel="preload" as="image" href="assets/christmas-03.jpg" />
+    <link rel="preload" as="image" href="assets/christmas-04.jpg" />
+    <link rel="preload" as="image" href="assets/christmas-05.jpg" />
+    <link rel="preload" as="image" href="assets/christmas-06.jpg" />
+    <link rel="preload" as="image" href="assets/christmas-07.jpg" />
+    <link rel="preload" as="image" href="assets/christmas-08.jpg" />
+    <link rel="preload" as="image" href="assets/christmas-09.jpg" />
+    <link rel="preload" as="image" href="assets/christmas-10.jpg" />
     <style>
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -158,6 +157,8 @@
       .btn:active { transform: scale(.96); }
       .btn.on { background: rgba(242,195,213,.32); border-color: #f2c3d5; color: #ffeef5; }
       .btn.small { min-height: 36px; padding: 6px 15px; font-size: 12.5px; }
+      #camBtn { min-height: 28px; padding: 4px 12px; font-size: 10.5px; letter-spacing: .22em; opacity: .55; background: rgba(40,18,52,.28); border-color: rgba(242,195,213,.28); }
+      #camBtn:hover, #camBtn.on { opacity: .95; }
 
 
       .readout { position: fixed; z-index: 8; pointer-events: none; text-align: right;
@@ -178,8 +179,8 @@
 
       .guide { position: fixed; z-index: 9; left: 50%; transform: translateX(-50%);
         bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-        width: min(1160px, calc(100vw - 32px));
-        display: grid; grid-template-columns: repeat(6, 1fr);
+        width: min(980px, calc(100vw - 48px));
+        display: grid; grid-template-columns: repeat(7, 1fr);
         border-radius: 999px; overflow: hidden;
         background: linear-gradient(180deg, rgba(44,22,62,.72), rgba(20,10,36,.86));
         border: 1px solid rgba(242,195,213,.34);
@@ -187,16 +188,16 @@
  }
       .guide button { appearance: none; border: 0; background: transparent; color: #fdf0f4;
         font-family: inherit; cursor: pointer; text-align: left; position: relative;
-        padding: 10px 14px 9px; border-left: 1px solid rgba(242,195,213,.14); text-align: center;
-        transition: background .25s; min-height: 58px; }
+        padding: 6px 8px 5px; border-left: 1px solid rgba(242,195,213,.14); text-align: center;
+        transition: background .25s; min-height: 42px; }
       .guide button:first-child { border-left: 0; }
       .guide button:hover { background: rgba(242,195,213,.1); }
       .guide button.active { background: rgba(255,170,210,.20); }
       .guide button.active::before { content: ""; position: absolute; left: 0; right: 0; top: -1px;
         height: 2px; background: #ffb7d5; }
-      .guide .no { font-size: 10px; letter-spacing: .3em; color: rgba(242,195,213,.8); display: block; }
-      .guide .gesture { font-size: 15px; font-weight: 600; letter-spacing: .13em; display: block; margin-top: 3px; }
-      .guide .act { font-size: 10px; letter-spacing: .24em; color: rgba(250,230,238,.66);
+      .guide .no { font-size: 8.5px; letter-spacing: .3em; color: rgba(242,195,213,.8); display: block; }
+      .guide .gesture { font-size: 12.5px; font-weight: 600; letter-spacing: .13em; display: block; margin-top: 3px; }
+      .guide .act { font-size: 8.5px; letter-spacing: .24em; color: rgba(250,230,238,.66);
         display: block; margin-top: 3px; text-transform: uppercase; }
 
       .cam { position: fixed; z-index: 10; right: clamp(14px, 3vw, 34px);
@@ -262,15 +263,6 @@
         mix-blend-mode: screen; opacity: .5; filter: blur(9px) saturate(1.25) brightness(1.18);
         transition: opacity .8s ease; }
       .bloom.off { opacity: 0; }
-      /* autoplay hint: only while the browser still holds the sound back */
-      .sound-hint { position: fixed; z-index: 9; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom,0px));
-        transform: translate(-50%, 8px); display: flex; align-items: center; gap: 9px; padding: 8px 16px;
-        border-radius: 999px; font-size: 12px; letter-spacing: .14em; white-space: nowrap;
-        color: #ffeef5; background: rgba(30,14,46,.66); border: 1px solid rgba(242,195,213,.38);
-        opacity: 0; pointer-events: none; transition: opacity .6s ease, transform .6s ease; }
-      .sound-hint.show { opacity: .92; transform: translate(-50%, 0); animation: hintBreathe 2.6s ease-in-out infinite .6s; }
-      .sound-hint i { width: 6px; height: 6px; border-radius: 50%; background: #ffc4dc; box-shadow: 0 0 10px #ffc4dc; }
-      @keyframes hintBreathe { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
       .memory-bar { position: fixed; z-index: 10; left: 50%;
         transform: translateX(-50%) translateY(8px);
         bottom: calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -285,19 +277,51 @@
         font-size: 17px; line-height: 1; }
       .memory-bar button:hover { background: rgba(242,195,213,.28); }
 
-      .greeting { position: fixed; z-index: 11; left: 50%;
-        bottom: calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-        transform: translateX(-50%) translateY(14px); width: min(92vw, 600px); text-align: center;
+      .greeting { position: fixed; z-index: 11; inset: 0; text-align: center;
         opacity: 0; pointer-events: none; visibility: hidden;
-        transition: opacity .9s ease .35s, transform .9s ease .35s, visibility .9s; }
-      .greeting.show { opacity: 1; transform: translateX(-50%) translateY(0);
-        pointer-events: auto; visibility: visible; }
-      .greeting .wish { font-family: "Cormorant Garamond", "Noto Serif SC", serif; font-style: italic;
-        font-size: clamp(19px, 2.4vw, 25px); letter-spacing: .1em; line-height: 1.7;
-        color: rgba(255,240,214,.96); margin: 0; text-shadow: 0 2px 26px rgba(0,0,0,.9); }
-      .greeting .btn { margin-top: 16px; border-color: rgba(233,195,124,.55);
-        background: rgba(24,16,8,.42); color: #ffe9bb; }
-      .greeting .btn:hover { background: rgba(233,195,124,.2); border-color: rgba(233,195,124,.9); }
+        transition: opacity .9s ease .2s, visibility .9s; }
+      .greeting.show { opacity: 1; visibility: visible; }
+      .greeting .wish-wrap { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%) translateY(16px);
+        width: min(92vw, 880px); transition: transform 1s cubic-bezier(.2,.8,.2,1) .25s; }
+      .greeting.show .wish-wrap { transform: translate(-50%,-50%); }
+      .greeting .wish { font-family: "Cormorant Garamond", serif; font-weight: 600;
+        font-size: clamp(30px, 5.2vw, 64px); letter-spacing: .02em; line-height: 1.22;
+        color: #fff3e2; margin: 0; text-shadow: 0 0 34px rgba(255,183,213,.55), 0 3px 30px rgba(0,0,0,.9); }
+      .greeting .wish em { color: #ffd3e6; }
+      .greeting .wish-sub { font-family: "Cormorant Garamond", serif; font-style: italic;
+        font-size: clamp(15px, 2vw, 23px); letter-spacing: .08em; color: rgba(255,227,238,.92);
+        margin: 18px 0 0; text-shadow: 0 2px 22px rgba(0,0,0,.9); }
+      .greeting .card { position: absolute; width: clamp(104px, 14vw, 176px); padding: 20px 10px 17px;
+        font-family: "Cormorant Garamond", serif; font-size: clamp(13px, 1.5vw, 18px); letter-spacing: .06em;
+        color: #ffeef5; background: linear-gradient(160deg, rgba(74,32,86,.88), rgba(30,14,46,.9));
+        border: 1px solid rgba(255,211,230,.55); box-shadow: 0 18px 44px rgba(0,0,0,.5);
+        opacity: 0; transition: opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+      .greeting .card::before { content: "\2726"; display: block; color: #ffe3b0; margin-bottom: 7px; font-size: 13px; }
+      .greeting .card.light { color: #4a2440; background: linear-gradient(160deg, #fff6ec, #ffe3ee); border-color: rgba(255,227,176,.8); }
+      .greeting.show .card { opacity: 1; }
+      .greeting .c1 { left: 4vw; top: 13vh; transform: rotate(-5deg) translateY(18px); transition-delay: .35s; }
+      .greeting .c2 { left: 3vw; top: 42vh; transform: rotate(3deg) translateY(18px); transition-delay: .5s; }
+      .greeting .c3 { right: 4vw; top: 12vh; transform: rotate(5deg) translateY(18px); transition-delay: .45s; }
+      .greeting .c4 { right: 3vw; top: 40vh; transform: rotate(-3deg) translateY(18px); transition-delay: .6s; }
+      .greeting .c5 { right: 6vw; bottom: 15vh; transform: rotate(4deg) translateY(18px); transition-delay: .7s; }
+      .greeting .c6 { right: 24vw; bottom: 9vh; transform: rotate(-4deg) translateY(18px); transition-delay: .8s; }
+      .greeting .c7 { left: 7vw; bottom: 13vh; transform: rotate(-4deg) translateY(18px); transition-delay: .75s; }
+      .greeting.show .c1 { transform: rotate(-5deg); } .greeting.show .c2 { transform: rotate(3deg); }
+      .greeting.show .c3 { transform: rotate(5deg); } .greeting.show .c4 { transform: rotate(-3deg); }
+      .greeting.show .c5 { transform: rotate(4deg); } .greeting.show .c6 { transform: rotate(-4deg); }
+      .greeting.show .c7 { transform: rotate(-4deg); }
+      .greeting .btn { position: absolute; left: 50%; bottom: calc(64px + env(safe-area-inset-bottom,0px));
+        transform: translateX(-50%); pointer-events: auto; opacity: .65; font-size: 11px; min-height: 30px;
+        border-color: rgba(255,211,230,.45); background: rgba(30,14,46,.42); color: #ffeef5; }
+      .greeting .btn:hover { opacity: 1; background: rgba(255,170,210,.2); }
+      @media (max-width: 860px) {
+        .greeting .card { width: 92px; padding: 12px 6px 10px; font-size: 12px; }
+        .greeting .c2, .greeting .c4 { display: none; }
+        .greeting .c1 { left: 3vw; top: 16vh; } .greeting .c3 { right: 3vw; top: 16vh; }
+        .greeting .c5 { right: 4vw; bottom: 18vh; } .greeting .c6 { display: none; }
+        .greeting .c7 { left: 4vw; bottom: 18vh; }
+        .greeting .wish { font-size: clamp(27px, 8vw, 40px); }
+      }
       .memory-bar .caption { font-family: "Cormorant Garamond", serif; font-style: italic;
         font-size: 17px; letter-spacing: .06em; color: #ffe3ee;
         text-shadow: 0 1px 14px rgba(0,0,0,.9); }
@@ -331,7 +355,8 @@
       .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
       #exitClean { position: fixed; z-index: 12; top: calc(16px + env(safe-area-inset-top,0px));
         right: 18px; display: none; }
-      body.clean #exitClean { display: block; opacity: 1; pointer-events: auto; }
+      body.clean #exitClean { display: block; opacity: .28; pointer-events: auto; font-size: 10px; min-height: 26px; padding: 3px 10px; }
+      body.clean #exitClean:hover { opacity: .9; }
       .errbar { position: fixed; z-index: 14; left: 12px; right: 12px; top: 12px; display: none;
         padding: 10px 16px; border-radius: 12px; background: rgba(96,18,26,.92); color: #ffe3e6; font-size: 13px; }
       input[type="file"] { display: none; }
@@ -357,9 +382,9 @@
         .readout .mode-cn { font-size: 9px; letter-spacing: .22em; }
         .readout .expansion, .readout .memories { display: none; }
         .guide { width: calc(100vw - 16px); bottom: calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); border-radius: 22px; }
-        .guide button { padding: 8px 1px 7px; min-height: 42px; text-align: center; }
+        .guide button { padding: 5px 1px 4px; min-height: 34px; text-align: center; }
         .guide .no, .guide .act { display: none; }
-        .guide .gesture { font-size: 10.5px; letter-spacing: .01em; margin-top: 0; white-space: nowrap; }
+        .guide .gesture { font-size: 9.5px; letter-spacing: .01em; margin-top: 0; white-space: nowrap; }
         .moon { display: none; } .snowground { opacity: .5; }
         .snowground { height: 17vh; min-height: 108px; }
         .cam { width: 104px; left: 10px; right: auto;
@@ -372,7 +397,6 @@
         .memory-bar.show { transform: translateY(0); }
         .memory-bar .label { font-size: 9.5px; letter-spacing: .16em; }
         .memory-bar .caption { display: none; }
-        .greeting { bottom: calc(76px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
       }
       @media (prefers-reduced-motion: reduce) {
         .cam .tag i, .warmpool, .aurora, .snowground .sparkle,
@@ -380,128 +404,6 @@
         .greeting, .memory-bar { transition: opacity .2s ease; }
       }
     </style>
-    <script>
-      /* Background music, sound only: the track extracted from the
-         video Melody sent (assets/music.m4a, 2:17, loops). No other music.
-         Exactly ONE <audio> element, looping. (An earlier two-element
-         crossfade let the second copy autoplay on phones and the two
-         tracks overlapped.) No player, cover, button or link is
-         rendered. It tries to autoplay the moment the page opens;
-         phones block audible autoplay before any touch, so if refused
-         it rolls muted and the very first touch anywhere brings the
-         sound in from the top — no button to find. */
-      (function () {
-        "use strict";
-        var SRC = "assets/music.m4a?v=2";
-        var TARGET = 0.72;
-        var a = new Audio();
-        window.__bgm = a;
-        a.src = SRC;
-        a.preload = "auto";
-        a.loop = true;
-        a.autoplay = true;
-        a.setAttribute("playsinline", "");
-        a.setAttribute("autoplay", "");
-        var audible = false, resumeOnShow = false;
-        var volCtrl = false;
-        try {
-          a.volume = 0.5;
-          volCtrl = Math.abs(a.volume - 0.5) < 0.01;
-          a.volume = 1;
-        } catch (e) { volCtrl = false; }
-        var rampTimer = 0;
-        function fadeIn() {
-          if (!volCtrl) return;
-          clearInterval(rampTimer);
-          var from = a.volume, t0 = Date.now();
-          rampTimer = setInterval(function () {
-            var k = Math.min(1, (Date.now() - t0) / 1300);
-            a.volume = from + (TARGET - from) * k;
-            if (k >= 1) clearInterval(rampTimer);
-          }, 50);
-        }
-        /* a quiet one-line hint, only while the browser is still holding
-           the sound back (no button, no player: any touch is enough) */
-        var hintEl = null, hintTimer = 0;
-        function showHint() {
-          if (audible || hintEl || !document.body) return;
-          hintEl = document.createElement("div");
-          hintEl.className = "sound-hint";
-          hintEl.setAttribute("aria-hidden", "true");
-          hintEl.innerHTML = "<i></i>轻触屏幕 · 开启音乐";
-          document.body.appendChild(hintEl);
-          requestAnimationFrame(function () { requestAnimationFrame(function () {
-            if (hintEl) hintEl.classList.add("show"); }); });
-        }
-        function hideHint() {
-          clearTimeout(hintTimer);
-          if (!hintEl) return;
-          var el = hintEl; hintEl = null;
-          el.classList.remove("show");
-          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
-        }
-        function onAudible() {
-          if (audible) return;
-          audible = true;
-          hideHint();
-          fadeIn();
-        }
-        function attempt() {
-          if (audible || document.hidden) return;
-          a.muted = false;
-          if (volCtrl) a.volume = 0.34;
-          var pr = a.play();
-          if (pr && pr.then) {
-            pr.then(onAudible).catch(function () {
-              /* audible autoplay refused: roll muted so the first
-                 touch only has to unmute, with no loading wait */
-              if (audible) return;
-              a.muted = true;
-              var pr2 = a.play();
-              if (pr2 && pr2.catch) pr2.catch(function () {});
-            });
-          } else onAudible();
-        }
-        attempt();
-        hintTimer = setTimeout(function () {
-          if (document.body) showHint();
-          else document.addEventListener("DOMContentLoaded", showHint);
-        }, 900);
-        /* WeChat / in-app webviews allow audible autoplay once their
-           JS bridge is ready: retry the moment it is */
-        document.addEventListener("WeixinJSBridgeReady", function () {
-          try { window.WeixinJSBridge.invoke("getNetworkType", {}, attempt); } catch (e) {}
-          attempt();
-        }, false);
-        a.addEventListener("loadeddata", attempt);
-        a.addEventListener("canplay", attempt);
-        window.addEventListener("pageshow", attempt);
-        window.addEventListener("focus", attempt);
-        function firstTouch() {
-          if (audible) return;
-          if (a.currentTime > 1.5) { try { a.currentTime = 0; } catch (e) {} }
-          a.muted = false;
-          if (volCtrl) a.volume = 0.34;
-          var pr = a.play();
-          if (pr && pr.then) pr.then(onAudible).catch(function () {});
-          else onAudible();
-        }
-        ["pointerdown", "touchstart", "touchend", "mousedown", "keydown", "click"].forEach(function (ev) {
-          document.addEventListener(ev, firstTouch, { passive: true, capture: true });
-        });
-        document.addEventListener("visibilitychange", function () {
-          if (document.hidden) {
-            resumeOnShow = audible && !a.paused;
-            a.pause();
-          } else if (resumeOnShow) {
-            resumeOnShow = false;
-            a.play();
-          } else {
-            attempt();
-          }
-        });
-      })();
-    </script>
   </head>
   <body>
     <div class="bg-expand" aria-hidden="true"></div>
@@ -526,14 +428,9 @@
       <h1>Merry<br /><span class="gold">Christmas</span></h1>
       <div class="inscription-wrap">
         <div class="inscription" id="inscription" spellcheck="false">Winter Starlight</div>
-        <p class="sub">张开手掌展开星系，捏合放大一张照片，<br />比个 V，看金色粒子写下祝福。</p>
-        <p class="count-line sans" id="countLine">距离圣诞节还有 <b id="countDays">--</b> 天</p>
       </div>
       <div class="actions">
-        <button class="btn" id="camBtn" type="button" aria-pressed="false" title="开启摄像头手势控制">摄像头</button>
-        <button class="btn" id="photoBtn" type="button" title="上传照片，换掉树上的拍立得">上传照片</button>
-        <button class="btn" id="editBtn" type="button">改题字</button>
-        <button class="btn" id="cleanBtn" type="button" title="净屏观赏">净屏</button>
+        <button class="btn" id="camBtn" type="button" aria-pressed="false" title="Camera gestures">Camera</button>
       </div>
     </header>
 
@@ -566,8 +463,18 @@
     </div>
 
     <section class="greeting ui" id="greeting" aria-live="polite" hidden>
-      <p class="wish" id="greetingWish">愿这个冬天，星光与好运都向你靠近。</p>
-      <button class="btn" id="greetingClose" type="button">收下祝福</button>
+      <div class="card c1">Warm Wishes</div>
+      <div class="card c2">Peace &amp; Love</div>
+      <div class="card light c3">Cozy Moments</div>
+      <div class="card c4">Holiday Cheer</div>
+      <div class="card light c5">Home for Christmas</div>
+      <div class="card light c6">Season of Peace</div>
+      <div class="card c7">Winter Stars</div>
+      <div class="wish-wrap">
+        <p class="wish">May your Christmas be<br />filled with <em>joy, happiness,</em><br />and warm holiday cheer.</p>
+        <p class="wish-sub">A season of peace, love, and beautiful memories.</p>
+      </div>
+      <button class="btn" id="greetingClose" type="button">Close</button>
     </section>
 
     <nav class="guide ui" aria-label="手势指南">
@@ -576,7 +483,8 @@
       <button type="button" data-act="memory"><span class="no sans">03</span><span class="gesture">捏合</span><span class="act sans">Memory · 照片放大</span></button>
       <button type="button" data-act="greeting"><span class="no sans">04</span><span class="gesture">比 V</span><span class="act sans">Greeting · 金色粒子</span></button>
       <button type="button" data-act="swipe"><span class="no sans">05</span><span class="gesture">左右滑动</span><span class="act sans">Move · 转动 / 换照片</span></button>
-      <button type="button" data-act="reset"><span class="no sans">06</span><span class="gesture">拖动旋转</span><span class="act sans">Drag · 无摄像头漫游</span></button>
+      <button type="button" data-act="back"><span class="no sans">06</span><span class="gesture">翻手背</span><span class="act sans">Back · 净屏</span></button>
+      <button type="button" data-act="reset"><span class="no sans">07</span><span class="gesture">拖动旋转</span><span class="act sans">Drag · 无摄像头漫游</span></button>
     </nav>
 
     <section class="cam-help ui" id="camHelp" role="alertdialog" aria-labelledby="camHelpTitle" hidden>
@@ -590,25 +498,9 @@
       </div>
     </section>
 
-    <button class="btn small" id="exitClean" type="button">退出观赏</button>
+    <button class="btn small" id="exitClean" type="button">Exit</button>
     <div class="toast" id="toast"></div>
-    <input type="file" id="fileInput" accept="image/*" multiple />
-
-    <script>
-      /* countdown first, on its own: it must never sit at "--" just
-         because the 3D scene is still loading or hit a snag */
-      (function () {
-        try {
-          var now = new Date(), year = now.getFullYear();
-          var xmas = new Date(year, 11, 25);
-          if (now > new Date(year, 11, 26)) xmas = new Date(year + 1, 11, 25);
-          var days = Math.ceil((xmas - new Date(year, now.getMonth(), now.getDate())) / 86400000);
-          var el = document.getElementById("countDays");
-          if (el) el.textContent = days;
-          if (days === 0) document.getElementById("countLine").innerHTML = "\u4eca\u5929\u5c31\u662f\u5723\u8bde\u8282 <b>\u2726</b>";
-        } catch (e) {}
-      })();
-    </script>
+    
     <script src="assets/three.min.js"></script>
     <script>
       window.__startTree = function () {
@@ -1391,7 +1283,7 @@
 
         /* ================= polaroid memories ================= */
         var MEMORIES = 10;
-        var CAPTIONS = ["winter light", "first snow", "golden hour", "quiet night", "warm hands",
+        var CAPTIONS = ["winter light", "first snow", "golden hour", "quiet night", "snow globe",
                         "starry wish", "pink & gold", "sweet december", "home for christmas", "melody"];
         var SCENES = [
           ["#3d1440", "#ff9ec7", "#fff0f6"], ["#2a1240", "#b47fd9", "#ffffff"],
@@ -1522,20 +1414,20 @@
           g.beginPath(); g.arc(144, 336, 3.4, 0, 7); g.fill();
           photo.tex.needsUpdate = true;
         }
-        /* Melody's own photos, baked in so the tree opens with them already
+        /* Christmas element images, baked in so the tree opens with them already
            hanging; the painted placeholder stays only if a file fails.
            Uploading still replaces them one by one from the first slot. */
         var BAKED_PHOTOS = [
-          ["assets/photo-01.jpg", "side by side"],
-          ["assets/photo-02.jpg", "double peace"],
-          ["assets/photo-03.jpg", "warm hands"],
-          ["assets/photo-04.jpg", "on the road"],
-          ["assets/photo-05.jpg", "matcha date"],
-          ["assets/photo-06.jpg", "for you"],
-          ["assets/photo-07.jpg", "city light"],
-          ["assets/photo-08.jpg", "afternoon out"],
-          ["assets/photo-09.jpg", "silly us"],
-          ["assets/photo-10.jpg", "my favorite"]
+          ["assets/christmas-01.jpg", "winter cabin"],
+          ["assets/christmas-02.jpg", "pink baubles"],
+          ["assets/christmas-03.jpg", "snow globe"],
+          ["assets/christmas-04.jpg", "gingerbread"],
+          ["assets/christmas-05.jpg", "pink wreath"],
+          ["assets/christmas-06.jpg", "gift boxes"],
+          ["assets/christmas-07.jpg", "reindeer night"],
+          ["assets/christmas-08.jpg", "santa sleigh"],
+          ["assets/christmas-09.jpg", "christmas market"],
+          ["assets/christmas-10.jpg", "pink tree"]
         ];
         BAKED_PHOTOS.forEach(function (entry, i) {
           if (!photos[i]) return;
@@ -1939,13 +1831,6 @@
           MEMORY:   { name: "Memory",   cn: "记忆碎片", spread: 0.82, cell: 2 },
           GREETING: { name: "Greeting", cn: "金色粒子", spread: 0.9,  cell: 3 }
         };
-        var WISHES = [
-          "愿这个冬天，星光与好运都向你靠近。",
-          "愿你被温柔以待，像雪落在圣诞树上。",
-          "新的一年，平安、健康、闪闪发光。",
-          "愿所有期待，都在这个冬天如约而至。",
-          "把烦恼留在旧年，把好运带进新年。"
-        ];
         var mode = "", modeChangedAt = 0; /* setMode("COMPACT") below performs the first sync */
         var spread = 0, spreadTarget = 0, spreadVel = 0;
         var orbitPhase = 0;          /* galaxy rotation, always advancing when expanded */
@@ -1992,10 +1877,6 @@
           if (showMem) updateMemLabel();
           clearTimeout(greetingTimer);
           if (next === "GREETING") {
-            var idx;
-            do { idx = Math.floor(Math.random() * WISHES.length); } while (idx === lastWish);
-            lastWish = idx;
-            document.getElementById("greetingWish").textContent = WISHES[idx];
             greetingEl.hidden = false;
             requestAnimationFrame(function () { greetingEl.classList.add("show"); });
             greetingTimer = setTimeout(function () {
@@ -2149,6 +2030,7 @@
             else if (act === "memory") drawMemory();
             else if (act === "greeting") setMode("GREETING");
             else if (act === "swipe") { stepMemory(1); toast("已换一张记忆照片"); }
+            else if (act === "back") { document.body.classList.add("clean"); }
             else if (act === "reset") {
               zoomMul = 1; zoomTarget = 1; treeTiltTarget = 0; treeVelY = 0;
               toast("拖动旋转 · 双指缩放 · 双击展开星系");
@@ -2156,88 +2038,11 @@
           });
         });
 
-        /* ================= upload photos onto polaroids ================= */
-        var fileInput = document.getElementById("fileInput");
-        var uploadCursor = 0, uploadedCount = 0;
-        document.getElementById("photoBtn").addEventListener("click", function () { fileInput.click(); });
-        function handleFiles(files) {
-          var list = Array.prototype.filter.call(files, function (f) {
-            return f.type && f.type.indexOf("image/") === 0;
-          });
-          if (!list.length) return;
-          list.forEach(function (f) {
-            var reader = new FileReader();
-            reader.onload = function () {
-              var img = new Image();
-              img.onload = function () {
-                var photo = photos[uploadCursor % MEMORIES];
-                redrawWithImage(photo, img);
-                if (!photo.uploaded) { photo.uploaded = true; uploadedCount++; }
-                uploadCursor++;
-                if (uploadCursor === list.length) {
-                  toast("照片已挂上圣诞树（" + uploadedCount + " / " + MEMORIES + "）");
-                  if (mode === "COMPACT") setMode("GALAXY");
-                }
-              };
-              img.src = reader.result;
-            };
-            reader.readAsDataURL(f);
-          });
-        }
-        fileInput.addEventListener("change", function () {
-          handleFiles(fileInput.files);
-          fileInput.value = "";
-        });
-        window.addEventListener("dragover", function (e) { e.preventDefault(); });
-        window.addEventListener("drop", function (e) {
-          e.preventDefault();
-          if (e.dataTransfer) handleFiles(e.dataTransfer.files);
-        });
-        window.addEventListener("paste", function (e) {
-          if (e.clipboardData) handleFiles(e.clipboardData.files);
-        });
-
         /* ================= inscription / countdown / clean / keys ================= */
-        var editBtn = document.getElementById("editBtn");
-        function setEditing(on) {
-          inscriptionEl.contentEditable = on ? "true" : "false";
-          editBtn.textContent = on ? "完成" : "改题字";
-          editBtn.classList.toggle("on", on);
-          if (on) {
-            inscriptionEl.focus();
-            var range = document.createRange();
-            range.selectNodeContents(inscriptionEl);
-            var sel = window.getSelection();
-            sel.removeAllRanges(); sel.addRange(range);
-          } else if (!inscriptionEl.textContent.trim()) {
-            inscriptionEl.textContent = "Winter Starlight";
-          }
-        }
-        editBtn.addEventListener("click", function () {
-          setEditing(inscriptionEl.contentEditable !== "true");
-        });
-        inscriptionEl.addEventListener("keydown", function (e) {
-          if (e.key === "Enter") { e.preventDefault(); setEditing(false); }
-          e.stopPropagation();
-        });
-        (function countdown() {
-          var now = new Date();
-          var year = now.getFullYear();
-          var xmas = new Date(year, 11, 25);
-          if (now > new Date(year, 11, 26)) xmas = new Date(year + 1, 11, 25);
-          var days = Math.ceil((xmas - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
-          document.getElementById("countDays").textContent = days;
-          if (days === 0) document.getElementById("countLine").innerHTML = "今天就是圣诞节 <b>✦</b>";
-        })();
-        document.getElementById("cleanBtn").addEventListener("click", function () {
-          document.body.classList.add("clean");
-          toast("净屏观赏中 · 点右上角退出");
-        });
         document.getElementById("exitClean").addEventListener("click", function () {
           document.body.classList.remove("clean");
         });
         window.addEventListener("keydown", function (e) {
-          if (inscriptionEl.contentEditable === "true") return;
           if (e.key === "1") setMode("GALAXY");
           else if (e.key === "2") setMode("COMPACT");
           else if (e.key === "3") drawMemory();
@@ -2357,15 +2162,28 @@
           else if (ratio < 1.04) fingerState[slot] = false;
           return fingerState[slot];
         }
-        function classify(lm) {
+        function isBackOfHand(lm, label) {
+          /* Palm normal sign from wrist->index-MCP x wrist->pinky-MCP.
+             Right palm to camera: cross > 0; left palm: cross < 0.
+             Flipping to the back of the hand reverses the sign.
+             Require a clear magnitude so edge-on hands do not flicker. */
+          var ax = lm[5].x - lm[0].x, ay = lm[5].y - lm[0].y;
+          var bx = lm[17].x - lm[0].x, by = lm[17].y - lm[0].y;
+          var cross = ax * by - ay * bx;
+          var hs = dist(lm[0], lm[9]) || 0.001;
+          if (Math.abs(cross) < hs * hs * 0.18) return false;
+          var palm = label === "Left" ? cross < 0 : cross > 0;
+          return !palm;
+        }
+        function classify(lm, label) {
           var idx = fingerExtended(lm, 8, 6, 0), mid = fingerExtended(lm, 12, 10, 1);
           var ring = fingerExtended(lm, 16, 14, 2), pinky = fingerExtended(lm, 20, 18, 3);
           var handSize = dist(lm[0], lm[9]) || 0.001;
           var pinchRatio = dist(lm[4], lm[8]) / handSize;
-          pinchState = pinchState ? pinchRatio < 0.44 : pinchRatio < 0.33;
+          pinchState = pinchState ? pinchRatio < 0.54 : pinchRatio < 0.42;
           if (pinchState && mid && ring) return "pinch";
           if (idx && mid && !ring && !pinky) return "v";
-          if (idx && mid && ring && pinky) return "open";
+          if (idx && mid && ring && pinky) return isBackOfHand(lm, label) ? "back" : "open";
           if (!idx && !mid && !ring && !pinky) return "fist";
           return "none";
         }
@@ -2397,8 +2215,8 @@
         var lastHandAt = 0, swipeHist = [], lastSwipeAt = 0, prevHandX = null;
         var smoothOpen = 0, smoothTwo = 0, smoothHandX = null;
         var lowOpenSince = 0, lowTwoSince = 0;
-        var pinchArmed = true, vArmed = true;
-        var pinchReleaseSince = 0, vReleaseSince = 0;
+        var pinchArmed = true, vArmed = true, backArmed = true, cleanByGesture = false, pinchBaseRatio = 0;
+        var pinchReleaseSince = 0, vReleaseSince = 0, backReleaseSince = 0;
         /* Continuous hand follow, decoupled from inference rate: results
            (12-30 fps) only update these targets; the 60 fps render loop
            damps spreadTarget / rotation velocity toward them, so motion
@@ -2450,13 +2268,24 @@
           var entered = gestureCurrent !== g;
           if (entered) {
             lastGestureChangeAt = now;
-            flashGuide({ open: 0, fist: 1, pinch: 2, v: 3 }[g]);
+            flashGuide({ open: 0, fist: 1, pinch: 2, v: 3, back: 5 }[g]);
           }
           if (g === "fist") {
             followSpread = null; handRotVel = 0;
             gestureFeedback("握拳 · 收拢成树", "ok", true);
             if (mode !== "COMPACT" && now - modeChangedAt > 700) setMode("COMPACT");
+          } else if (g === "back") {
+            followSpread = null; handRotVel = 0;
+            if (entered && backArmed) {
+              backArmed = false;
+              cleanByGesture = !document.body.classList.contains("clean");
+              document.body.classList.toggle("clean", cleanByGesture);
+            }
           } else if (g === "open") {
+            if (cleanByGesture && document.body.classList.contains("clean")) {
+              cleanByGesture = false;
+              document.body.classList.remove("clean");
+            }
             gestureFeedback("张开手掌 · 星系展开", "ok", true);
             followSpread = smooth(clamp(smoothOpen, 0, 1));
             if (mode === "COMPACT" && smoothOpen > 0.42 && now - modeChangedAt > 700)
@@ -2464,7 +2293,15 @@
           } else if (g === "pinch") {
             followSpread = null;
             gestureFeedback("捏合 · 放大一张照片", "ok", true);
-            if (entered && pinchArmed) { pinchArmed = false; drawMemory(); }
+            if (entered && pinchArmed) {
+              pinchArmed = false; drawMemory();
+              pinchBaseRatio = dist(lm[4], lm[8]) / (dist(lm[0], lm[9]) || 0.001);
+            } else if (mode === "MEMORY" && pinchBaseRatio > 0) {
+              /* held pinch: spreading thumb/index zooms in, closing zooms out */
+              var pr = dist(lm[4], lm[8]) / (dist(lm[0], lm[9]) || 0.001);
+              zoomTarget = clamp(zoomTarget * (1 + (pr - pinchBaseRatio) * 0.55), 0.62, 1.7);
+              pinchBaseRatio = pr;
+            }
           } else if (g === "v") {
             followSpread = null; handRotVel = 0;
             gestureFeedback("比 V · 金色粒子祝福", "ok", true);
@@ -2478,12 +2315,12 @@
         function checkSwipe(lm, now) {
           if (mode !== "MEMORY") { swipeHist = []; return; }
           swipeHist.push({ x: lm[9].x, t: now });
-          swipeHist = swipeHist.filter(function (p) { return now - p.t < 700; });
-          if (swipeHist.length > 3 && now - lastSwipeAt > 1100) {
+          swipeHist = swipeHist.filter(function (p) { return now - p.t < 550; });
+          if (swipeHist.length > 2 && now - lastSwipeAt > 650) {
             var dx = swipeHist[swipeHist.length - 1].x - swipeHist[0].x;
             var tail = swipeHist[swipeHist.length - 1].x -
                        swipeHist[swipeHist.length - 3].x;
-            if (Math.abs(dx) > 0.22 && Math.sign(tail) === Math.sign(dx)) {
+            if (Math.abs(dx) > 0.13 && Math.abs(tail) > 0.025 && Math.sign(tail) === Math.sign(dx)) {
               lastSwipeAt = now;
               swipeHist = [];
               stepMemory(dx > 0 ? -1 : 1);
@@ -2521,7 +2358,7 @@
               smoothHands = [null, null];
               fingerState = [false, false, false, false];
               pinchState = false;
-              pinchArmed = true; vArmed = true;
+              pinchArmed = true; vArmed = true; backArmed = true;
             }
             gestureActive = false;
             return;
@@ -2572,31 +2409,35 @@
             return;
           }
           var lm = handsLm[0];
-          var rawCls = classify(lm);
+          var rawCls = classify(lm, results.multiHandedness && results.multiHandedness[0] && results.multiHandedness[0].label);
           /* time-window vote: over the last ~340 ms one gesture must hold
              at least 70% of the samples, so a single misread frame (or a
              finger hovering at a threshold) is outvoted, not obeyed */
           voteBuf.push({ c: rawCls, t: now });
-          while (voteBuf.length && now - voteBuf[0].t > 340) voteBuf.shift();
+          while (voteBuf.length && now - voteBuf[0].t > 260) voteBuf.shift();
           var tally = {}, bestC = rawCls, bestN = 0;
           for (var vi = 0; vi < voteBuf.length; vi++) {
             var vc = voteBuf[vi].c;
             tally[vc] = (tally[vc] || 0) + 1;
             if (tally[vc] > bestN) { bestN = tally[vc]; bestC = vc; }
           }
-          var cls = (voteBuf.length >= 3 && bestN / voteBuf.length >= 0.7) ? bestC
+          var cls = (voteBuf.length >= 2 && bestN / voteBuf.length >= 0.6) ? bestC
                     : (gestureCandidate || rawCls);
           if (cls === "open" || cls === "none") checkSwipe(lm, now);
           /* re-arm one-shot gestures only after a clean release, so a
              held pinch cannot redraw photos over and over */
           if (cls !== "pinch") {
             if (!pinchReleaseSince) pinchReleaseSince = now;
-            else if (now - pinchReleaseSince > 260) pinchArmed = true;
+            else if (now - pinchReleaseSince > 180) pinchArmed = true;
           } else pinchReleaseSince = 0;
           if (cls !== "v") {
             if (!vReleaseSince) vReleaseSince = now;
-            else if (now - vReleaseSince > 260) vArmed = true;
+            else if (now - vReleaseSince > 180) vArmed = true;
           } else vReleaseSince = 0;
+          if (cls !== "back") {
+            if (!backReleaseSince) backReleaseSince = now;
+            else if (now - backReleaseSince > 220) backArmed = true;
+          } else backReleaseSince = 0;
           /* continuous follow: partial opening = partial expansion,
              closing the hand pulls the galaxy back in, fist compacts.
              Openness itself is EMA-smoothed with a small deadband, so
@@ -2615,7 +2456,7 @@
               if (!lowOpenSince) lowOpenSince = now;
               else if (now - lowOpenSince > 520) setMode("COMPACT");
             } else lowOpenSince = 0;
-          } else if (cls === "pinch" || cls === "v" || cls === "fist") {
+          } else if (cls === "pinch" || cls === "v" || cls === "fist" || cls === "back") {
             followSpread = null;
             lowOpenSince = 0;
           }
@@ -2656,7 +2497,7 @@
             return;
           }
           noneSince = 0;
-          var needMs = (cls === "pinch" || cls === "v") ? 240 : 190;
+          var needMs = cls === "pinch" ? 130 : (cls === "v" || cls === "back") ? 200 : 170;
           var held = now - gestureCandidateSince;
           if (held < needMs) {
             if (gestureCurrent !== cls) {
@@ -2668,8 +2509,8 @@
           }
           hudProgress(0);
           /* brief cooldown between different one-shot gestures */
-          if ((cls === "pinch" || cls === "v") && gestureCurrent !== cls &&
-              now - lastGestureChangeAt < 520) return;
+          if ((cls === "pinch" || cls === "v" || cls === "back") && gestureCurrent !== cls &&
+              now - lastGestureChangeAt < 350) return;
           applyGesture(cls, lm, now);
         }
         /* Gesture component (MediaPipe Hands) loads from whichever mirror
@@ -2840,7 +2681,7 @@
           try { setCameraPerfMode(false); } catch (e) {}
           camVideo.srcObject = null;
           camBox.classList.remove("show");
-          camBtn.textContent = "摄像头";
+          camBtn.textContent = "Camera";
           camBtn.classList.remove("on");
           camBtn.setAttribute("aria-pressed", "false");
           camSay("识别 · 等待手势");
@@ -2850,7 +2691,7 @@
           gestureStreak = 0;
           smoothHands = [null, null];
           fingerState = [false, false, false, false];
-          pinchState = false; pinchArmed = true; vArmed = true;
+          pinchState = false; pinchArmed = true; vArmed = true; backArmed = true;
           smoothOpen = 0; smoothTwo = 0; smoothHandX = null;
           followSpread = null; handRotVel = 0; prevHandX = null;
           handsReady = false;
@@ -2870,7 +2711,7 @@
           }
           var token = ++camStartToken;
           camStarting = true;
-          camBtn.textContent = "开启中…";
+          camBtn.textContent = "Camera…";
           camBox.classList.add("show");
           gestureFeedback("正在开启摄像头 · 请允许使用摄像头", "idle", true);
           requestCamera().then(function (stream) {
@@ -2898,7 +2739,7 @@
             /* perf tuning must never be able to kill a working camera */
             try { setCameraPerfMode(true); } catch (e) {}
             camBox.classList.add("show");
-            camBtn.textContent = "关摄像头";
+            camBtn.textContent = "Camera on";
             camBtn.classList.add("on");
             camBtn.setAttribute("aria-pressed", "true");
             lastHandAt = performance.now();
@@ -2914,7 +2755,7 @@
             camVideo.srcObject = null;
             camBox.classList.remove("show");
             hideGestureFeedback();
-            camBtn.textContent = "摄像头";
+            camBtn.textContent = "Camera";
             camBtn.classList.remove("on");
             camBtn.setAttribute("aria-pressed", "false");
             var name = (err && err.name) || "UnknownError";
@@ -3295,7 +3136,7 @@
           var photos = [];
           for (var m = 1; m <= 10; m++) {
             var img = new Image();
-            img.src = "assets/photo-" + (m < 10 ? "0" : "") + m + ".jpg";
+            img.src = "assets/christmas-" + (m < 10 ? "0" : "") + m + ".jpg";
             photos.push(img);
           }
           var spread = 0, spreadTarget = 0, rot = 0.6, rotVel = 0.12;
