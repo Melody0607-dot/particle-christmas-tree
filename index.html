@@ -4,24 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
-    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate" />
-    <meta http-equiv="Pragma" content="no-cache" />
     <link rel="icon" href="data:," />
     <title>Magic Christmas · 粒子圣诞树</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet" />
-    <link rel="preload" as="audio" href="assets/music.m4a?v=20261220m2" />
-    <link rel="preload" as="image" href="assets/photo-01.jpg?v=20261220m2" />
-    <link rel="preload" as="image" href="assets/photo-02.jpg?v=20261220m2" />
-    <link rel="preload" as="image" href="assets/photo-03.jpg?v=20261220m2" />
-    <link rel="preload" as="image" href="assets/photo-04.jpg?v=20261220m2" />
-    <link rel="preload" as="image" href="assets/photo-05.jpg?v=20261220m2" />
-    <link rel="preload" as="image" href="assets/photo-06.jpg?v=20261220m2" />
-    <link rel="preload" as="image" href="assets/photo-07.jpg?v=20261220m2" />
-    <link rel="preload" as="image" href="assets/photo-08.jpg?v=20261220m2" />
-    <link rel="preload" as="image" href="assets/photo-09.jpg?v=20261220m2" />
-    <link rel="preload" as="image" href="assets/photo-10.jpg?v=20261220m2" />
+    <link rel="preload" as="audio" href="assets/music.m4a?v=2" />
+    <link rel="preload" as="image" href="assets/photo-01.jpg" />
+    <link rel="preload" as="image" href="assets/photo-02.jpg" />
+    <link rel="preload" as="image" href="assets/photo-03.jpg" />
+    <link rel="preload" as="image" href="assets/photo-04.jpg" />
+    <link rel="preload" as="image" href="assets/photo-05.jpg" />
+    <link rel="preload" as="image" href="assets/photo-06.jpg" />
+    <link rel="preload" as="image" href="assets/photo-07.jpg" />
+    <link rel="preload" as="image" href="assets/photo-08.jpg" />
+    <link rel="preload" as="image" href="assets/photo-09.jpg" />
+    <link rel="preload" as="image" href="assets/photo-10.jpg" />
     <style>
       * { box-sizing: border-box; }
       html, body { height: 100%; }
@@ -249,6 +247,30 @@
         0% { background: rgba(255,170,210,.5); box-shadow: inset 0 0 0 1px rgba(255,214,235,.9); }
         100% { background: rgba(255,170,210,.2); box-shadow: inset 0 0 0 1px transparent; } }
 
+      /* hold-progress line under the gesture pill + gentle warn pulse */
+      .gesture-hud { padding-bottom: 11px; }
+      .gesture-hud .bar { position: absolute; left: 20px; right: 20px; bottom: 5px; height: 2px;
+        border-radius: 2px; background: rgba(255,255,255,.12); opacity: 0; transition: opacity .25s ease; }
+      .gesture-hud .bar::after { content: ""; position: absolute; inset: 0; border-radius: 2px;
+        transform-origin: left center; transform: scaleX(var(--p, 0));
+        background: linear-gradient(90deg, #ffb7d5, #ffe3b0); transition: transform .1s linear; }
+      .gesture-hud[data-hold="1"] .bar { opacity: 1; }
+      .gesture-hud[data-kind="warn"] .dot { animation: hudWarn 1.7s ease-in-out infinite; }
+      @keyframes hudWarn { 0%, 100% { opacity: .45; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+      /* soft bloom: a low-res copy of the scene, blurred, screen-blended on top */
+      .bloom { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none;
+        mix-blend-mode: screen; opacity: .5; filter: blur(9px) saturate(1.25) brightness(1.18);
+        transition: opacity .8s ease; }
+      .bloom.off { opacity: 0; }
+      /* autoplay hint: only while the browser still holds the sound back */
+      .sound-hint { position: fixed; z-index: 9; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom,0px));
+        transform: translate(-50%, 8px); display: flex; align-items: center; gap: 9px; padding: 8px 16px;
+        border-radius: 999px; font-size: 12px; letter-spacing: .14em; white-space: nowrap;
+        color: #ffeef5; background: rgba(30,14,46,.66); border: 1px solid rgba(242,195,213,.38);
+        opacity: 0; pointer-events: none; transition: opacity .6s ease, transform .6s ease; }
+      .sound-hint.show { opacity: .92; transform: translate(-50%, 0); animation: hintBreathe 2.6s ease-in-out infinite .6s; }
+      .sound-hint i { width: 6px; height: 6px; border-radius: 50%; background: #ffc4dc; box-shadow: 0 0 10px #ffc4dc; }
+      @keyframes hintBreathe { 0%, 100% { opacity: .55; } 50% { opacity: .95; } }
       .memory-bar { position: fixed; z-index: 10; left: 50%;
         transform: translateX(-50%) translateY(8px);
         bottom: calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -307,15 +329,6 @@
         font-size: 13px; letter-spacing: .12em; opacity: 0; pointer-events: none;
         transition: opacity .35s, transform .35s; max-width: calc(100vw - 32px); text-align: center; }
       .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-      .sound-hint { position: fixed; z-index: 12; left: 50%;
-        bottom: calc(92px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-        transform: translateX(-50%) translateY(8px); padding: 9px 20px; border-radius: 999px;
-        background: rgba(30,14,46,.72); border: 1px solid rgba(242,195,213,.5); color: #ffe3ee;
-        font-size: 12.5px; letter-spacing: .18em; white-space: nowrap; pointer-events: none;
-        opacity: 0; visibility: hidden; transition: opacity .5s, transform .5s, visibility .5s;
-        animation: soundHintPulse 2.6s ease-in-out infinite; }
-      .sound-hint.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
-      @keyframes soundHintPulse { 50% { border-color: rgba(255,183,213,.95); } }
       #exitClean { position: fixed; z-index: 12; top: calc(16px + env(safe-area-inset-top,0px));
         right: 18px; display: none; }
       body.clean #exitClean { display: block; opacity: 1; pointer-events: auto; }
@@ -354,7 +367,6 @@
         .cam .result { font-size: 10px; padding: 5px 7px; }
         .gesture-hud { top: calc(178px + env(safe-area-inset-top,0px)); font-size: 11.5px;
           padding: 7px 13px; letter-spacing: .04em; }
-        .sound-hint { bottom: calc(62px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); font-size: 11.5px; }
         .memory-bar { bottom: calc(62px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
           left: auto; right: 10px; transform: translateY(8px); gap: 8px; }
         .memory-bar.show { transform: translateY(0); }
@@ -370,7 +382,7 @@
     </style>
     <script>
       /* Background music, sound only: the track extracted from the
-         video Melody sent (assets/music.m4a?v=20261220m2, 2:17, loops). No other music.
+         video Melody sent (assets/music.m4a, 2:17, loops). No other music.
          Exactly ONE <audio> element, looping. (An earlier two-element
          crossfade let the second copy autoplay on phones and the two
          tracks overlapped.) No player, cover, button or link is
@@ -380,9 +392,10 @@
          sound in from the top — no button to find. */
       (function () {
         "use strict";
-        var SRC = "assets/music.m4a?v=20261220m2";
+        var SRC = "assets/music.m4a?v=2";
         var TARGET = 0.72;
         var a = new Audio();
+        window.__bgm = a;
         a.src = SRC;
         a.preload = "auto";
         a.loop = true;
@@ -390,20 +403,6 @@
         a.setAttribute("playsinline", "");
         a.setAttribute("autoplay", "");
         var audible = false, resumeOnShow = false;
-        /* Once a real touch has tried to unlock sound, NOTHING may
-           mute the track again: a stray focus/pageshow/canplay
-           retry racing the touch used to re-mute it on phones, so
-           the music silently never came in. */
-        var gestureSeen = false, unlocking = false, hintEl = null;
-        function showHint() {
-          if (audible) return;
-          if (!hintEl) hintEl = document.getElementById("soundHint");
-          if (hintEl) hintEl.classList.add("show");
-        }
-        function hideHint() {
-          if (!hintEl) hintEl = document.getElementById("soundHint");
-          if (hintEl) hintEl.classList.remove("show");
-        }
         var volCtrl = false;
         try {
           a.volume = 0.5;
@@ -421,55 +420,71 @@
             if (k >= 1) clearInterval(rampTimer);
           }, 50);
         }
+        /* a quiet one-line hint, only while the browser is still holding
+           the sound back (no button, no player: any touch is enough) */
+        var hintEl = null, hintTimer = 0;
+        function showHint() {
+          if (audible || hintEl || !document.body) return;
+          hintEl = document.createElement("div");
+          hintEl.className = "sound-hint";
+          hintEl.setAttribute("aria-hidden", "true");
+          hintEl.innerHTML = "<i></i>轻触屏幕 · 开启音乐";
+          document.body.appendChild(hintEl);
+          requestAnimationFrame(function () { requestAnimationFrame(function () {
+            if (hintEl) hintEl.classList.add("show"); }); });
+        }
+        function hideHint() {
+          clearTimeout(hintTimer);
+          if (!hintEl) return;
+          var el = hintEl; hintEl = null;
+          el.classList.remove("show");
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
+        }
         function onAudible() {
-          unlocking = false;
-          hideHint();
           if (audible) return;
           audible = true;
+          hideHint();
           fadeIn();
         }
         function attempt() {
-          if (audible || gestureSeen || document.hidden) return;
+          if (audible || document.hidden) return;
           a.muted = false;
           if (volCtrl) a.volume = 0.34;
           var pr = a.play();
           if (pr && pr.then) {
             pr.then(onAudible).catch(function () {
-              /* audible autoplay refused (phones always refuse
-                 before a touch): roll muted so the first touch
-                 only has to unmute, with no loading wait, and
-                 quietly invite that touch */
-              if (audible || gestureSeen) return;
+              /* audible autoplay refused: roll muted so the first
+                 touch only has to unmute, with no loading wait */
+              if (audible) return;
               a.muted = true;
               var pr2 = a.play();
               if (pr2 && pr2.catch) pr2.catch(function () {});
-              showHint();
             });
           } else onAudible();
         }
         attempt();
+        hintTimer = setTimeout(function () {
+          if (document.body) showHint();
+          else document.addEventListener("DOMContentLoaded", showHint);
+        }, 900);
+        /* WeChat / in-app webviews allow audible autoplay once their
+           JS bridge is ready: retry the moment it is */
+        document.addEventListener("WeixinJSBridgeReady", function () {
+          try { window.WeixinJSBridge.invoke("getNetworkType", {}, attempt); } catch (e) {}
+          attempt();
+        }, false);
+        a.addEventListener("loadeddata", attempt);
         a.addEventListener("canplay", attempt);
         window.addEventListener("pageshow", attempt);
         window.addEventListener("focus", attempt);
         function firstTouch() {
-          /* pointerdown+touchstart+touchend+click all fire for one
-             tap; only the first may touch the element, the rest
-             would re-seek and abort the pending play() */
-          if (audible || unlocking) return;
-          gestureSeen = true;
-          unlocking = true;
-          hideHint();
+          if (audible) return;
           if (a.currentTime > 1.5) { try { a.currentTime = 0; } catch (e) {} }
           a.muted = false;
           if (volCtrl) a.volume = 0.34;
           var pr = a.play();
-          if (pr && pr.then) {
-            pr.then(onAudible).catch(function () {
-              /* stay unmuted and let the next touch retry */
-              unlocking = false;
-              showHint();
-            });
-          } else onAudible();
+          if (pr && pr.then) pr.then(onAudible).catch(function () {});
+          else onAudible();
         }
         ["pointerdown", "touchstart", "touchend", "mousedown", "keydown", "click"].forEach(function (ev) {
           document.addEventListener(ev, firstTouch, { passive: true, capture: true });
@@ -481,17 +496,9 @@
           } else if (resumeOnShow) {
             resumeOnShow = false;
             a.play();
-          } else if (gestureSeen && !audible) {
-            showHint();
           } else {
             attempt();
           }
-        });
-        document.addEventListener("DOMContentLoaded", function () {
-          hintEl = document.getElementById("soundHint");
-          /* if audible autoplay has not landed shortly after open,
-             invite the one touch phones require */
-          setTimeout(showHint, 1400);
         });
       })();
     </script>
@@ -507,6 +514,7 @@
     <div class="expand-shade" aria-hidden="true"></div>
     <canvas id="fallbackScene" aria-hidden="true"></canvas>
     <canvas id="scene" aria-label="粉色粒子圣诞树：可拖动旋转、缩放，张开手掌展开星系，点击拍立得看记忆，也可开启摄像头用手势控制"></canvas>
+    <canvas id="bloom" class="bloom" aria-hidden="true"></canvas>
     <div class="shooting-star s1" aria-hidden="true"></div>
     <div class="shooting-star s2" aria-hidden="true"></div>
 
@@ -548,7 +556,7 @@
       <p class="result" id="camResult">识别 · 等待手势</p>
     </div>
 
-    <div class="gesture-hud ui" id="gestureHud" role="status" aria-live="polite"><span class="dot"></span><span id="gestureHudText"></span></div>
+    <div class="gesture-hud ui" id="gestureHud" role="status" aria-live="polite"><span class="dot"></span><span id="gestureHudText"></span><i class="bar" id="gestureHudBar"></i></div>
 
     <div class="memory-bar ui" id="memoryBar" hidden>
       <button id="memPrev" type="button" aria-label="上一张记忆">‹</button>
@@ -584,7 +592,6 @@
 
     <button class="btn small" id="exitClean" type="button">退出观赏</button>
     <div class="toast" id="toast"></div>
-    <div class="sound-hint ui" id="soundHint" aria-hidden="true">♪&nbsp; 轻触任意处，音乐响起</div>
     <input type="file" id="fileInput" accept="image/*" multiple />
 
     <script>
@@ -673,7 +680,7 @@
         });
         renderer.setClearColor(0x000000, 0);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.08;
+        renderer.toneMappingExposure = 1.0;
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         var scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x241038, 0.010);
@@ -712,7 +719,9 @@
         var shared = {
           uTime: { value: 0 }, uSpread: { value: 0 },
           uOrbit: { value: 0 }, uScale: { value: 30 }, uOrbitScale: { value: 1 },
-          uGreet: { value: 0 }
+          uGreet: { value: 0 },
+          uFocus: { value: 10 },                      /* depth-of-field focus distance */
+          uBeat: { value: reduced ? 0.35 : 1 }        /* rhythm strength (72 bpm, 2-beat breathing) */
         };
 
         /* ---- morphing point clouds: tree <-> galaxy, GPU only ---- */
@@ -721,6 +730,7 @@
           return new THREE.ShaderMaterial({
             uniforms: { uTime: shared.uTime, uSpread: shared.uSpread, uGreet: shared.uGreet,
               uOrbit: shared.uOrbit, uScale: shared.uScale, uBlink: { value: blink },
+              uFocus: shared.uFocus, uBeat: shared.uBeat,
               uFadeIn: { value: opts.fadeIn ? 1 : 0 },
               uSpin: { value: opts.spin === undefined ? 1 : opts.spin },
               uTiltF: { value: opts.tilt === undefined ? 1 : opts.tilt },
@@ -731,7 +741,9 @@
               "attribute float aSize; attribute float aPhase;",
               "uniform float uTime; uniform float uSpread; uniform float uOrbit;",
               "uniform float uScale; uniform float uBlink; uniform float uSpin; uniform float uTiltF; uniform float uFadeInV;",
+              "uniform float uFocus; uniform float uBeat;",
               "varying vec3 vColor; varying float vTw; varying float vE; varying float vDepth;",
+              "varying float vDof; varying float vSide; varying float vShim;",
               "void main() {",
               "  float e = uSpread * uSpread * (3.0 - 2.0 * uSpread);",
               "  vE = e;",
@@ -748,32 +760,57 @@
               "  p.xz *= breathe;",
               "  p.y += e * 0.08 * sin(uTime * 0.7 + length(p.xz) * 1.7 + aPhase * 6.2831);",
               "  p.y += sin(uTime * 0.85 + aPhase) * 0.015 * (1.0 + e * 2.0);",
-              "  float chase = 0.5 + 0.5 * sin(uTime * 2.7 - aPhase * 6.2831);",
+              /* 3.7699 = 2*pi / 1.667 s : the chase runs once per two beats at 72 bpm */
+              "  float chase = 0.5 + 0.5 * sin(uTime * 3.7699 - aPhase * 6.2831);",
               "  float wave = 0.5 + 0.5 * sin(uTime * 1.25 - position.y * 1.15 + aPhase * 2.0);",
               "  vTw = mix(0.68 + 0.2 * sin(uTime * 1.7 + aPhase * 4.0) + 0.14 * wave,",
               "            0.36 + 0.88 * chase * chase, uBlink);",
+              /* rhythmic light cascade: a soft warm band glides down the tree every 8 beats */
+              "  float bandY = mix(3.7, -3.7, fract(uTime * 0.15));",
+              "  float bd = (position.y - bandY) / 0.55;",
+              "  float sh = exp(-bd * bd) * (1.0 - e) * uBeat;",
+              "  float pulse = 0.5 + 0.5 * cos(uTime * 3.7699);",
+              "  vTw *= 1.0 + 0.09 * pulse * uBeat + sh * 0.6;",
+              "  vShim = sh;",
               "  vColor = aColor;",
               "  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
+              "  vec4 cmv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);",
+              "  vSide = clamp((mv.x - cmv.x) / 2.6, -1.0, 1.0);",
               "  vDepth = clamp((-mv.z - 7.0) / 7.0, 0.0, 1.0);",
-              "  gl_PointSize = aSize * uScale * (0.84 + 0.26 * vTw) * (1.0 + e * 0.32) * mix(1.0, 1.1, uFadeInV) / max(-mv.z, 4.2);",
+              /* depth of field: points away from the focus plane swell into soft bokeh */
+              "  float dof = clamp(abs(-mv.z - uFocus) / 4.6, 0.0, 1.0);",
+              "  dof = dof * dof * (3.0 - 2.0 * dof);",
+              "  vDof = dof;",
+              "  gl_PointSize = aSize * uScale * (0.84 + 0.26 * vTw) * (1.0 + e * 0.32) * mix(1.0, 1.1, uFadeInV)",
+              "               * (1.0 + dof * 0.9 + sh * 0.25) / max(-mv.z, 4.2);",
               "  gl_Position = projectionMatrix * mv;",
               "}"
             ].join("\n"),
             fragmentShader: [
               "uniform float uFadeIn; uniform float uGreet;",
               "varying vec3 vColor; varying float vTw; varying float vE; varying float vDepth;",
+              "varying float vDof; varying float vSide; varying float vShim;",
               "void main() {",
               "  vec2 uv = gl_PointCoord - 0.5;",
               "  float d = length(uv) * 2.0;",
               "  float fall = clamp(1.0 - d, 0.0, 1.0);",
               "  float core = fall * fall * (0.32 + 0.68 * fall);",
               "  float halo = pow(fall, 4.5) * 0.34;",
+              "  float bokeh = pow(fall, 0.9) * 0.34;",
+              "  core *= 1.0 - vDof * 0.72;",
+              "  halo = mix(halo, bokeh, vDof);",
               "  float alpha = (core + halo) * vTw * 0.94 * (1.0 - vE * 0.08);",
               "  alpha *= mix(1.0 - vE * 0.16, 1.02 * smoothstep(0.12, 0.8, vE), uFadeIn);",
               "  alpha *= (1.0 - vDepth * 0.34) * (1.0 - uGreet * 0.982);",
-              "  vec3 tint = mix(vec3(1.07, 0.93, 0.84), vec3(0.74, 0.84, 1.08), vDepth);",
+              "  alpha *= 1.0 - vDof * 0.42;",
+              /* cool / warm layering: far + left side cool, near + right side warm */
+              "  vec3 warmT = vec3(1.10, 0.93, 0.80);",
+              "  vec3 coolT = vec3(0.72, 0.84, 1.12);",
+              "  vec3 tint = mix(warmT, coolT, vDepth);",
+              "  tint = mix(tint, mix(coolT, warmT, vSide * 0.5 + 0.5), 0.34);",
               "  vec3 c = vColor * tint;",
-              "  c = mix(c, vec3(1.0, 0.99, 0.98), smoothstep(0.42, 0.0, d) * 0.3);",
+              "  c = mix(c, vec3(1.0, 0.99, 0.98), smoothstep(0.42, 0.0, d) * 0.3 * (1.0 - vDof));",
+              "  c = mix(c, vec3(1.0, 0.90, 0.70), vShim * 0.5);",
               "  gl_FragColor = vec4(c, alpha);",
               "}"
             ].join("\n")
@@ -820,18 +857,21 @@
            frosted branch-tier edges, plum shadow inside, rare champagne flecks */
         function pickDust(u, rf, tierEdge) {
           var r = Math.random();
-          /* depth first: plum-violet heart, rose body, frosted rim */
-          if (rf < 0.58 && r < 0.76) return u > 0.7 ? "#5e2f52" : "#7c4470";
-          if (tierEdge && rf > 0.84)
-            return r < 0.5 ? "#fff8fb" : r < 0.74 ? "#dceaff" : r < 0.9 ? "#ffd7ea" : "#ffe9bb";
+          /* depth first: indigo shadow at the crown warming to plum-rose at the skirt */
+          if (rf < 0.58 && r < 0.76) return u < 0.3 ? "#40407e" : u < 0.62 ? "#68407c" : "#7c4470";
+          if (tierEdge && rf > 0.84) {
+            if (u < 0.36) return r < 0.5 ? "#f2f7ff" : r < 0.78 ? "#cfe0ff" : r < 0.92 ? "#e5ddff" : "#ffe3ef";
+            return r < 0.42 ? "#fff8fb" : r < 0.62 ? "#dceaff" : r < 0.82 ? "#ffd7ea" : "#ffe3b8";
+          }
           if (r < 0.03) return "#ffe0ae";            /* warm champagne fleck */
           if (r < 0.055) return "#b9d2ff";           /* cool ice fleck */
-          if (u < 0.24)  /* crown: silver, ice blue, pale blush */
-            return r < 0.34 ? "#fff5fa" : r < 0.56 ? "#dceaff" : r < 0.76 ? "#ffd7ea" : r < 0.9 ? "#e9e4ff" : "#ffb7d5";
-          if (u > 0.74)  /* skirt: warm rose and peach over deep pink */
-            return r < 0.3 ? "#ff9ec7" : r < 0.52 ? "#ffb7d5" : r < 0.7 ? "#ffab9e" : r < 0.86 ? "#ff8fb8" : "#ffd0c2";
-          return r < 0.28 ? "#ffb7d5" : r < 0.5 ? "#ffd7ea" : r < 0.68 ? "#fff5fa" :
-                 r < 0.82 ? "#ff9ec7" : r < 0.93 ? "#e9e4ff" : "#ffc9a8";
+          if (u < 0.26)  /* crown: silver, ice blue, lavender, a touch of blush */
+            return r < 0.3 ? "#f4f8ff" : r < 0.55 ? "#cfe0ff" : r < 0.76 ? "#e3dcff" : r < 0.9 ? "#ffe0ee" : "#bcd0ff";
+          if (u > 0.72)  /* skirt: warm rose, peach and champagne gold */
+            return r < 0.26 ? "#ff9ec7" : r < 0.46 ? "#ffb7d5" : r < 0.64 ? "#ffb59e" : r < 0.8 ? "#ffd7a8" : r < 0.92 ? "#ff8fb8" : "#ffe4c4";
+          /* waist: lavender-blush transition */
+          return r < 0.26 ? "#ffb7d5" : r < 0.46 ? "#ffd7ea" : r < 0.62 ? "#fff5fa" :
+                 r < 0.76 ? "#e3dcff" : r < 0.88 ? "#ff9ec7" : "#ffd2b4";
         }
         var dustPoints = buildPoints(DUST, function () {
           var u = Math.pow(Math.random(), 0.58);
@@ -923,7 +963,7 @@
           var roll = Math.random();
           return {
             p: [Math.cos(ang) * r, treeY(u), Math.sin(ang) * r],
-            c: roll < 0.38 ? "#ffffff" : roll < 0.74 ? "#ffc4dc" : roll < 0.93 ? "#ffe9bb" : "#ff8fb8",
+            c: roll < 0.32 ? "#ffffff" : roll < 0.56 ? "#ffd9a0" : roll < 0.78 ? "#ffc4dc" : roll < 0.91 ? "#bcd6ff" : "#ff8fb8",
             b: 1.05 + Math.random() * 0.55,
             sz: 1.2 + Math.random() * 1.05,
             ph: u
@@ -1103,13 +1143,13 @@
           new THREE.ExtrudeGeometry(starShape(0.37, 0.158),
             { depth: 0.09, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03,
               bevelSegments: 2, curveSegments: 4 }),
-          new THREE.MeshStandardMaterial({ color: 0xfff0f6, emissive: 0xffb7d5,
-            emissiveIntensity: 0.52, roughness: 0.24, metalness: 0.35 })
+          new THREE.MeshStandardMaterial({ color: 0xffe8d6, emissive: 0xffc9a8,
+            emissiveIntensity: 0.28, roughness: 0.3, metalness: 0.35 })
         );
         star.position.set(0, TREE_TOP + 0.37, -0.045);
         var starTwin = new THREE.Mesh(star.geometry,
           new THREE.MeshStandardMaterial({ color: 0xffe3ee, emissive: 0xff9ec7,
-            emissiveIntensity: 0.38, roughness: 0.3, metalness: 0.3 }));
+            emissiveIntensity: 0.2, roughness: 0.34, metalness: 0.3 }));
         starTwin.scale.setScalar(0.7);
         starTwin.rotation.z = Math.PI / 5;
         starTwin.position.z = -0.035;
@@ -1117,7 +1157,7 @@
         var starGem = new THREE.Mesh(
           new THREE.SphereGeometry(0.095, 18, 14),
           new THREE.MeshStandardMaterial({ color: 0xfff5fa, emissive: 0xffb7d5,
-            emissiveIntensity: 0.6, roughness: 0.12, metalness: 0.25 }));
+            emissiveIntensity: 0.3, roughness: 0.2, metalness: 0.25 }));
         starGem.position.z = 0.1;
         star.add(starGem);
         tree.add(star);
@@ -1163,7 +1203,7 @@
         halo.scale.set(8.4, 6.5, 1);
         halo.position.set(0, 0.05, -1.8);
         tree.add(halo);
-        var starLight = new THREE.PointLight(0xffd3e6, 15, 14);
+        var starLight = new THREE.PointLight(0xffd9c4, 7, 14);
         starLight.position.set(0, TREE_TOP + 0.5, 1.2);
         tree.add(starLight);
 
@@ -1241,6 +1281,7 @@
           geo.setAttribute("aSpeed", new THREE.BufferAttribute(spd, 1));
           var mat = new THREE.ShaderMaterial({
             uniforms: { uTime: shared.uTime, uScale: shared.uScale, uGreet: shared.uGreet,
+              uFocus: shared.uFocus, uBeat: shared.uBeat,
               uBox: { value: new THREE.Vector3(opts.box[0], opts.box[1], opts.box[2]) },
               uColor: { value: new THREE.Color(opts.color) },
               uAlpha: { value: opts.alpha }, uShape: { value: opts.shape },
@@ -1250,8 +1291,8 @@
             vertexShader: [
               "attribute float aSize; attribute float aPhase; attribute float aSpeed;",
               "uniform float uTime; uniform float uScale; uniform vec3 uBox;",
-              "uniform float uRise; uniform float uWind;",
-              "varying float vFade; varying float vPhase;",
+              "uniform float uRise; uniform float uWind; uniform float uFocus;",
+              "varying float vFade; varying float vPhase; varying float vDof;",
               "void main() {",
               "  vec3 p = position;",
               "  float dir = mix(-1.0, 1.0, uRise);",
@@ -1264,13 +1305,15 @@
               "        * smoothstep(uBox.y * 0.5, uBox.y * 0.38, p.y);",
               "  vPhase = aPhase;",
               "  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
-              "  gl_PointSize = aSize * uScale / -mv.z;",
+              "  float dof = clamp(abs(-mv.z - uFocus) / 6.0, 0.0, 1.0);",
+              "  vDof = dof;",
+              "  gl_PointSize = aSize * uScale / -mv.z * (1.0 + dof * 0.7);",
               "  gl_Position = projectionMatrix * mv;",
               "}"
             ].join("\n"),
             fragmentShader: [
-              "uniform vec3 uColor; uniform float uAlpha; uniform float uShape; uniform float uTime; uniform float uGreet;",
-              "varying float vFade; varying float vPhase;",
+              "uniform vec3 uColor; uniform float uAlpha; uniform float uShape; uniform float uTime; uniform float uGreet; uniform float uBeat;",
+              "varying float vFade; varying float vPhase; varying float vDof;",
               "float flake(vec2 p) {",
               "  float d = length(p);",
               "  float lines = 1e5;",
@@ -1291,10 +1334,13 @@
               "  float rot = uTime * (0.1 + vPhase * 0.22) * (vPhase > 0.5 ? 1.0 : -1.0) + vPhase * 6.2831;",
               "  vec2 ruv = mat2(cos(rot), -sin(rot), sin(rot), cos(rot)) * uv;",
               "  float soft = pow(smoothstep(1.0, 0.0, d), 1.7);",
-              "  float shape = mix(soft, flake(ruv), uShape);",
+              "  float shape = mix(soft, flake(ruv), uShape * (1.0 - vDof * 0.7));",
               "  float pulse = 0.5 + 0.5 * sin(uTime * 1.35 + vPhase * 12.566);",
               "  float tw = 0.74 + 0.3 * pulse * pulse;",
-              "  gl_FragColor = vec4(uColor, shape * uAlpha * vFade * tw * (1.0 - uGreet * 0.88));",
+              /* a sparkle that rolls across the flakes once per two beats */
+              "  float roll = pow(0.5 + 0.5 * sin(uTime * 3.7699 - vPhase * 18.85), 5.0);",
+              "  tw *= 0.86 + 0.42 * roll * uBeat;",
+              "  gl_FragColor = vec4(uColor, shape * uAlpha * vFade * tw * (1.0 - vDof * 0.28) * (1.0 - uGreet * 0.88));",
               "}"
             ].join("\n")
           });
@@ -1333,7 +1379,7 @@
         /* near layer: big soft foreground flakes drifting past the camera */
         var nearSnow = driftPoints(IS_SMALL ? 36 : 56,
           snowGen([17, 12, 5], 5, 11, 0.5 * snowSpeedMul, 0.95 * snowSpeedMul),
-          { box: [17, 12, 5], color: "#fdf2f8", alpha: 0.22, shape: 0.55, wind: 0.7, order: 16 });
+          { box: [17, 12, 5], color: "#fdf2f8", alpha: 0.16, shape: 0.55, wind: 0.7, order: 16 });
         nearSnow.position.z = 3.6;
         scene.add(nearSnow);
         /* golden stardust rising through the warm light */
@@ -1480,16 +1526,16 @@
            hanging; the painted placeholder stays only if a file fails.
            Uploading still replaces them one by one from the first slot. */
         var BAKED_PHOTOS = [
-          ["assets/photo-01.jpg?v=20261220m2", "side by side"],
-          ["assets/photo-02.jpg?v=20261220m2", "double peace"],
-          ["assets/photo-03.jpg?v=20261220m2", "warm hands"],
-          ["assets/photo-04.jpg?v=20261220m2", "on the road"],
-          ["assets/photo-05.jpg?v=20261220m2", "matcha date"],
-          ["assets/photo-06.jpg?v=20261220m2", "for you"],
-          ["assets/photo-07.jpg?v=20261220m2", "city light"],
-          ["assets/photo-08.jpg?v=20261220m2", "afternoon out"],
-          ["assets/photo-09.jpg?v=20261220m2", "silly us"],
-          ["assets/photo-10.jpg?v=20261220m2", "my favorite"]
+          ["assets/photo-01.jpg", "side by side"],
+          ["assets/photo-02.jpg", "double peace"],
+          ["assets/photo-03.jpg", "warm hands"],
+          ["assets/photo-04.jpg", "on the road"],
+          ["assets/photo-05.jpg", "matcha date"],
+          ["assets/photo-06.jpg", "for you"],
+          ["assets/photo-07.jpg", "city light"],
+          ["assets/photo-08.jpg", "afternoon out"],
+          ["assets/photo-09.jpg", "silly us"],
+          ["assets/photo-10.jpg", "my favorite"]
         ];
         BAKED_PHOTOS.forEach(function (entry, i) {
           if (!photos[i]) return;
@@ -1497,13 +1543,6 @@
           img.onload = function () {
             photos[i].bakedImg = img;
             redrawWithImage(photos[i], img, entry[1]);
-          };
-          /* a flaky mobile fetch must not leave the painted
-             placeholder hanging: retry once past any stale cache */
-          img.onerror = function () {
-            if (img.dataset.retried) return;
-            img.dataset.retried = "1";
-            img.src = entry[0] + "&retry=1";
           };
           img.src = entry[0];
         });
@@ -1859,6 +1898,40 @@
           });
         }
 
+        /* soft star-light glints that blink on the tree, one per 4/6/8 beats,
+           each re-appearing somewhere new (tree-local, so they turn with it) */
+        var glints = [];
+        (function buildGlints() {
+          var tex = starburstTexture();
+          var COUNT = IS_SMALL ? 9 : 15, periods = [3.333, 5.0, 6.667];
+          for (var i = 0; i < COUNT; i++) {
+            var mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0,
+              depthWrite: false, blending: THREE.AdditiveBlending, rotation: rand(0, 6.28) });
+            var spr = new THREE.Sprite(mat);
+            spr.visible = false;
+            tree.add(spr);
+            glints.push({ spr: spr, mat: mat, period: periods[i % 3], off: rand(0, 8),
+              cyc: -1, base: rand(0.34, 0.6) });
+          }
+        })();
+        function placeGlints(e, t) {
+          glints.forEach(function (g) {
+            var ph = (t + g.off) / g.period, cyc = Math.floor(ph), f = ph - cyc;
+            if (cyc !== g.cyc) {
+              g.cyc = cyc;
+              var u = 0.1 + Math.pow(Math.random(), 0.8) * 0.82, a = Math.random() * 6.2832;
+              var r = treeRadius(u) * 1.03 + 0.04;
+              g.spr.position.set(Math.cos(a) * r, treeY(u), Math.sin(a) * r);
+            }
+            var flash = Math.pow(Math.max(Math.sin(Math.PI * f), 0), 9);
+            g.mat.opacity = flash * 0.8 * (1 - e) * (1 - greetingFactor) * (reduced ? 0.6 : 1);
+            var sc = g.base * (0.55 + 0.75 * flash);
+            g.spr.scale.set(sc, sc, 1);
+            g.mat.rotation += 0.004;
+            g.spr.visible = g.mat.opacity > 0.01;
+          });
+        }
+
         /* ================= state & modes ================= */
         var MODES = {
           COMPACT:  { name: "Compact",  cn: "收拢成树", spread: 0,    cell: 1 },
@@ -1873,7 +1946,7 @@
           "愿所有期待，都在这个冬天如约而至。",
           "把烦恼留在旧年，把好运带进新年。"
         ];
-        var mode = ""; /* setMode("COMPACT") below performs the first sync */
+        var mode = "", modeChangedAt = 0; /* setMode("COMPACT") below performs the first sync */
         var spread = 0, spreadTarget = 0, spreadVel = 0;
         var orbitPhase = 0;          /* galaxy rotation, always advancing when expanded */
         var treeRotY = 0.5, treeVelY = 0, treeTiltX = 0, treeTiltTarget = 0;
@@ -1906,6 +1979,7 @@
             return;
           }
           mode = next;
+          modeChangedAt = performance.now();
           document.body.classList.toggle("greeting-mode", next === "GREETING");
           var cfg = MODES[next];
           modeNameEl.textContent = cfg.name;
@@ -1966,8 +2040,12 @@
         var dprMax = IS_SMALL ? 1.15 : 1.35;
         var pointScaleMul = 1;
         var dpr = Math.min(window.devicePixelRatio || 1, dprMax);
+        var bloomEl = document.getElementById("bloom"), bloomCtx = bloomEl.getContext("2d");
+        var bloomOn = true, bloomTick = 0;
         function layout() {
           var W = window.innerWidth, H = window.innerHeight;
+          bloomEl.width = Math.max(64, Math.round(W / 5));
+          bloomEl.height = Math.max(64, Math.round(H / 5));
           var aspect = W / H;
           if (aspect < 0.72) {          /* tall phone: tree big, star below title, gifts above guide */
             baseDist = 16.2; centerX = 0; centerY = -0.18; photoBaseScale = 0.56; orbitScale = 0.74;
@@ -2198,7 +2276,15 @@
           clearTimeout(hudTimer);
           if (!sticky) hudTimer = setTimeout(hideGestureFeedback, 1900);
         }
+        var hudBar = document.getElementById("gestureHudBar");
+        function hudProgress(p) {
+          if (p > 0.02 && p < 1) {
+            gestureHud.dataset.hold = "1";
+            gestureHud.style.setProperty("--p", p.toFixed(2));
+          } else gestureHud.dataset.hold = "0";
+        }
         function hideGestureFeedback() {
+          hudProgress(0);
           clearTimeout(hudTimer);
           hudShownText = "";
           gestureHud.classList.remove("show");
@@ -2298,7 +2384,7 @@
               var d = Math.hypot(lm[i].x - prev[i].x, lm[i].y - prev[i].y);
               /* still hand: heavy smoothing kills jitter; fast hand:
                  alpha rises so the scene stays glued to the movement */
-              var alpha = clamp(0.32 + d * 2.8, 0.32, 0.82);
+              var alpha = clamp(0.22 + d * 3.4, 0.22, 0.82);
               prev[i].x += (lm[i].x - prev[i].x) * alpha;
               prev[i].y += (lm[i].y - prev[i].y) * alpha;
               prev[i].z += ((lm[i].z || 0) - prev[i].z) * alpha;
@@ -2306,7 +2392,7 @@
             return prev;
           });
         }
-        var gestureCandidate = "", gestureCandidateSince = 0, gestureStreak = 0;
+        var gestureCandidate = "", gestureCandidateSince = 0, gestureStreak = 0, voteBuf = [];
         var gestureCurrent = "", lastGestureChangeAt = 0, noneSince = 0;
         var lastHandAt = 0, swipeHist = [], lastSwipeAt = 0, prevHandX = null;
         var smoothOpen = 0, smoothTwo = 0, smoothHandX = null;
@@ -2369,11 +2455,11 @@
           if (g === "fist") {
             followSpread = null; handRotVel = 0;
             gestureFeedback("握拳 · 收拢成树", "ok", true);
-            if (mode !== "COMPACT") setMode("COMPACT");
+            if (mode !== "COMPACT" && now - modeChangedAt > 700) setMode("COMPACT");
           } else if (g === "open") {
             gestureFeedback("张开手掌 · 星系展开", "ok", true);
             followSpread = smooth(clamp(smoothOpen, 0, 1));
-            if (mode === "COMPACT" && smoothOpen > 0.42)
+            if (mode === "COMPACT" && smoothOpen > 0.42 && now - modeChangedAt > 700)
               setMode("GALAXY", { spread: spreadTarget });
           } else if (g === "pinch") {
             followSpread = null;
@@ -2423,8 +2509,8 @@
             var lostFor = now - lastHandAt;
             if (lostFor > 900) {
               followSpread = null;
-              gestureCandidate = ""; gestureStreak = 0;
-              prevHandX = null; smoothHandX = null;
+              gestureCandidate = ""; gestureStreak = 0; voteBuf = [];
+              prevHandX = null; smoothHandX = null; hudProgress(0);
             }
             if (lostFor > 1200) {
               gestureFeedback(sampleLight(now) ||
@@ -2482,11 +2568,24 @@
             } else lowTwoSince = 0;
             if (gestureCurrent !== "two") lastGestureChangeAt = now;
             gestureCurrent = "two";
-            gestureCandidate = ""; gestureStreak = 0;
+            gestureCandidate = ""; gestureStreak = 0; voteBuf = [];
             return;
           }
           var lm = handsLm[0];
-          var cls = classify(lm);
+          var rawCls = classify(lm);
+          /* time-window vote: over the last ~340 ms one gesture must hold
+             at least 70% of the samples, so a single misread frame (or a
+             finger hovering at a threshold) is outvoted, not obeyed */
+          voteBuf.push({ c: rawCls, t: now });
+          while (voteBuf.length && now - voteBuf[0].t > 340) voteBuf.shift();
+          var tally = {}, bestC = rawCls, bestN = 0;
+          for (var vi = 0; vi < voteBuf.length; vi++) {
+            var vc = voteBuf[vi].c;
+            tally[vc] = (tally[vc] || 0) + 1;
+            if (tally[vc] > bestN) { bestN = tally[vc]; bestC = vc; }
+          }
+          var cls = (voteBuf.length >= 3 && bestN / voteBuf.length >= 0.7) ? bestC
+                    : (gestureCandidate || rawCls);
           if (cls === "open" || cls === "none") checkSwipe(lm, now);
           /* re-arm one-shot gestures only after a clean release, so a
              held pinch cannot redraw photos over and over */
@@ -2509,7 +2608,8 @@
           if ((cls === "open" || cls === "none") &&
               (mode === "GALAXY" || mode === "COMPACT")) {
             followSpread = smooth(clamp(smoothOpen, 0, 1));
-            if (mode === "COMPACT" && smoothOpen > 0.42 && cls === "open")
+            if (mode === "COMPACT" && smoothOpen > 0.42 && cls === "open" &&
+                now - modeChangedAt > 700)
               setMode("GALAXY", { spread: spreadTarget });
             else if (mode === "GALAXY" && smoothOpen < 0.07 && cls === "none") {
               if (!lowOpenSince) lowOpenSince = now;
@@ -2538,13 +2638,13 @@
             }
           }
           prevHandX = lm[9].x;
-          /* debounce: a gesture must hold steady before it may act */
-          if (cls === gestureCandidate) gestureStreak++;
-          else {
+          /* dwell: the voted gesture must also hold for a moment before it
+             may change the scene (progress shows under the pill) */
+          if (cls !== gestureCandidate) {
             gestureCandidate = cls;
             gestureCandidateSince = now;
             gestureStreak = 1;
-          }
+          } else gestureStreak++;
           if (cls === "none") {
             if (!noneSince) noneSince = now;
             if (now - noneSince > 420 && gestureCurrent !== "swipe")
@@ -2556,16 +2656,20 @@
             return;
           }
           noneSince = 0;
-          var needMs = (cls === "pinch" || cls === "v") ? 170 : 130;
-          var stable = gestureStreak >= 2 && now - gestureCandidateSince >= needMs;
-          if (!stable) {
-            if (gestureCurrent === "none" || gestureCurrent === "")
-              gestureFeedback("识别中 · 保持手势一下", "idle", true);
+          var needMs = (cls === "pinch" || cls === "v") ? 240 : 190;
+          var held = now - gestureCandidateSince;
+          if (held < needMs) {
+            if (gestureCurrent !== cls) {
+              if (gestureCurrent === "none" || gestureCurrent === "")
+                gestureFeedback("识别中 · 保持手势一下", "idle", true);
+              hudProgress(held / needMs);
+            }
             return;
           }
+          hudProgress(0);
           /* brief cooldown between different one-shot gestures */
           if ((cls === "pinch" || cls === "v") && gestureCurrent !== cls &&
-              now - lastGestureChangeAt < 420) return;
+              now - lastGestureChangeAt < 520) return;
           applyGesture(cls, lm, now);
         }
         /* Gesture component (MediaPipe Hands) loads from whichever mirror
@@ -2908,7 +3012,7 @@
             var op = (1 - memoryFactor * 0.5) * (1 - greetingFactor * 0.995);
             photo.front.material.opacity = op;
             photo.back.material.opacity = op;
-            photo.glow.material.opacity = e * 0.16 * (1 - greetingFactor) *
+            photo.glow.material.opacity = (0.07 + e * 0.12) * (1 - greetingFactor) *
               (1 - memoryFactor * 0.6);
           });
         }
@@ -3016,7 +3120,9 @@
 
           /* spread: near-critically-damped spring — every state change
              eases in and settles without a jolt or visible overshoot */
-          var accel = (spreadTarget - spread) * 42 - spreadVel * 12.4;
+          var sK = followSpread !== null ? 36 : 24;      /* softer when switching states,   */
+          var sC = 2 * Math.sqrt(sK) * 1.02;             /* firmer while the hand steers it */
+          var accel = (spreadTarget - spread) * sK - spreadVel * sC;
           spreadVel += accel * dt;
           spread += spreadVel * dt;
           if (Math.abs(spreadTarget - spread) < 0.0006 &&
@@ -3024,6 +3130,7 @@
           var e = smooth(clamp(spread, 0, 1));
           orbitPhase += dt * (reduced ? 0.05 : 0.34) * e;
           shared.uTime.value = t;
+          shared.uFocus.value = camera.position.z - 0.7;
           shared.uSpread.value = clamp(spread, -0.04, 1.08);
           shared.uOrbit.value = orbitPhase;
           greetingFactor += ((mode === "GREETING" ? 1 : 0) - greetingFactor) *
@@ -3055,13 +3162,13 @@
           tree.rotation.x = treeTiltX * (1 - e * 0.6);
 
           /* starburst crowns the tree in both scenes */
-          var starPulse = 1 + 0.035 * Math.sin(t * 1.9);
+          var starPulse = 1 + 0.022 * Math.sin(t * 1.9);
           star.position.y = lerp(TREE_TOP + 0.37, TREE_TOP + 0.18, e) + Math.sin(t * 1.3) * 0.03;
           star.scale.setScalar(0.62 * starPulse * (1 - greetingFactor * 0.65));
           star.rotation.y = Math.sin(t * 0.55) * 0.35;
           starGlow.position.y = star.position.y + 0.02;
-          starGlow.scale.setScalar((2.0 + 0.16 * Math.sin(t * 1.9)) * (1 - e * 0.15));
-          starGlow.material.opacity = 0.55 * (1 - greetingFactor * 0.97);
+          starGlow.scale.setScalar((1.4 + 0.1 * Math.sin(t * 1.9)) * (1 - e * 0.15));
+          starGlow.material.opacity = 0.22 * (1 - greetingFactor * 0.97);
           starGlow.material.rotation = t * 0.04;
           starLight.position.y = star.position.y + 0.15;
           halo.material.opacity = ((0.24 - e * 0.08) + 0.03 * Math.sin(t * 1.2)) *
@@ -3071,10 +3178,10 @@
           trunk.scale.setScalar(Math.max(0.1, (1 - e * 0.88) * (1 - greetingFactor * 0.7)));
           /* nova core: bright heart of the exploded galaxy */
           var burstPulse = 1 + 0.06 * Math.sin(t * 2.1);
-          coreBurst.material.opacity = e * 0.46 * (1 - greetingFactor * 0.92);
+          coreBurst.material.opacity = e * 0.34 * (1 - greetingFactor * 0.92);
           coreBurst.scale.set(6.6 * burstPulse * (0.7 + 0.3 * e),
                               6.6 * burstPulse * (0.7 + 0.3 * e), 1);
-          coreHeart.material.opacity = e * 0.68 * (1 - greetingFactor * 0.94);
+          coreHeart.material.opacity = e * 0.46 * (1 - greetingFactor * 0.94);
           coreHeart.scale.set(2.7 * burstPulse, 2.7 * burstPulse, 1);
           ornaments.material.opacity = 1 - greetingFactor * 0.94;
           ornaments.visible = greetingFactor < 0.97;
@@ -3099,6 +3206,7 @@
           }
           placeFloaters(e, t, dt);
           placeSparkles(e, t, dt);
+          placeGlints(e, t);
           placeGreeting(t);
           placePhotos(e, t, dt);
           placeGifts(e, t, dt);
@@ -3116,6 +3224,13 @@
           camera.lookAt(centerX * 0.82, 0.05 + e * 0.1, 0);
 
           renderer.render(scene, camera);
+          /* soft bloom: copy the frame (every 2nd) to a small canvas that CSS blurs + screen-blends */
+          var wantBloom = qualityTier < 2 && !(camRunning && IS_SMALL) && !reduced;
+          if (wantBloom !== bloomOn) { bloomOn = wantBloom; bloomEl.classList.toggle("off", !wantBloom); }
+          if (bloomOn && ((++bloomTick) & 1) === 0) {
+            try { bloomCtx.clearRect(0, 0, bloomEl.width, bloomEl.height);
+                  bloomCtx.drawImage(canvas, 0, 0, bloomEl.width, bloomEl.height); } catch (err) {}
+          }
           if (!window.__treeAlive) {
             window.__treeAlive = true;
             var fbEl = document.getElementById("fallbackScene");
@@ -3180,7 +3295,7 @@
           var photos = [];
           for (var m = 1; m <= 10; m++) {
             var img = new Image();
-            img.src = "assets/photo-" + (m < 10 ? "0" : "") + m + ".jpg?v=20261220m2";
+            img.src = "assets/photo-" + (m < 10 ? "0" : "") + m + ".jpg";
             photos.push(img);
           }
           var spread = 0, spreadTarget = 0, rot = 0.6, rotVel = 0.12;
