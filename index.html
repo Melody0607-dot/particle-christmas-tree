@@ -97,13 +97,11 @@
           radial-gradient(ellipse 58% 50% at 56% 46%, rgba(255,158,199,.26), rgba(160,90,190,.1) 56%, transparent 78%),
           radial-gradient(ellipse 88% 76% at 50% 42%, rgba(46,52,120,.42), transparent 74%),
           linear-gradient(180deg, #02040d 0%, #070b24 34%, #150a2e 62%, #0a0518 88%, #02030a 100%); }
-      /* greeting (比V): clean stage — UI recedes, gold particles take over */
+      /* greeting (比V): wish + cards float over the still-visible tree;
+         only the title/readout recede, scene atmosphere is NOT dimmed */
       body.greeting-mode .masthead, body.greeting-mode .readout { opacity: 0; pointer-events: none; }
       body.greeting-mode .guide { opacity: .3; }
       body.greeting-mode .guide:hover { opacity: 1; }
-      body.greeting-mode .aurora { animation: none; opacity: .14; }
-      body.greeting-mode .moon { opacity: .06; }
-      body.greeting-mode .snowground { opacity: .22; }
       .snowground { transition: opacity 1s ease; }
       .shooting-star { position: fixed; z-index: 4; pointer-events: none; opacity: 0;
         width: 190px; height: 2px; border-radius: 2px;
@@ -278,8 +276,15 @@
       .memory-bar button:hover { background: rgba(242,195,213,.28); }
 
       .greeting { position: fixed; z-index: 11; inset: 0; text-align: center;
+        background: transparent; /* tree particles show through behind text */
         opacity: 0; pointer-events: none; visibility: hidden;
         transition: opacity .9s ease .2s, visibility .9s; }
+      /* soft pink / purple / gold atmosphere, light only — never a dark veil */
+      .greeting::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+        background:
+          radial-gradient(ellipse 46% 34% at 50% 46%, rgba(255,183,213,.20), transparent 70%),
+          radial-gradient(ellipse 62% 48% at 50% 52%, rgba(150,90,210,.16), transparent 74%),
+          radial-gradient(ellipse 30% 20% at 50% 30%, rgba(255,214,150,.14), transparent 70%); }
       .greeting.show { opacity: 1; visibility: visible; }
       .greeting .wish-wrap { position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%) translateY(16px);
         width: min(92vw, 880px); transition: transform 1s cubic-bezier(.2,.8,.2,1) .25s; }
@@ -293,7 +298,7 @@
         margin: 18px 0 0; text-shadow: 0 2px 22px rgba(0,0,0,.9); }
       .greeting .card { position: absolute; width: clamp(104px, 14vw, 176px); padding: 20px 10px 17px;
         font-family: "Cormorant Garamond", serif; font-size: clamp(13px, 1.5vw, 18px); letter-spacing: .06em;
-        color: #ffeef5; background: linear-gradient(160deg, rgba(74,32,86,.88), rgba(30,14,46,.9));
+        color: #ffeef5; background: linear-gradient(160deg, rgba(74,32,86,.72), rgba(30,14,46,.78));
         border: 1px solid rgba(255,211,230,.55); box-shadow: 0 18px 44px rgba(0,0,0,.5);
         opacity: 0; transition: opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
       .greeting .card::before { content: "\2726"; display: block; color: #ffe3b0; margin-bottom: 7px; font-size: 13px; }
@@ -315,11 +320,12 @@
         border-color: rgba(255,211,230,.45); background: rgba(30,14,46,.42); color: #ffeef5; }
       .greeting .btn:hover { opacity: 1; background: rgba(255,170,210,.2); }
       @media (max-width: 860px) {
-        .greeting .card { width: 92px; padding: 12px 6px 10px; font-size: 12px; }
-        .greeting .c2, .greeting .c4 { display: none; }
-        .greeting .c1 { left: 3vw; top: 16vh; } .greeting .c3 { right: 3vw; top: 16vh; }
-        .greeting .c5 { right: 4vw; bottom: 18vh; } .greeting .c6 { display: none; }
-        .greeting .c7 { left: 4vw; bottom: 18vh; }
+        .greeting .card { width: 78px; padding: 10px 5px 8px; font-size: 11px; }
+        .greeting .c1 { left: 3vw; top: 15vh; } .greeting .c3 { right: 3vw; top: 15vh; }
+        .greeting .c2 { left: 2vw; top: 37vh; } .greeting .c4 { right: 2vw; top: 37vh; }
+        .greeting .c5 { right: 4vw; bottom: 19vh; }
+        .greeting .c6 { right: 30vw; bottom: 11vh; width: 68px; }
+        .greeting .c7 { left: 4vw; bottom: 19vh; }
         .greeting .wish { font-size: clamp(27px, 8vw, 40px); }
       }
       .memory-bar .caption { font-family: "Cormorant Garamond", serif; font-style: italic;
@@ -481,7 +487,7 @@
       <button type="button" data-act="galaxy"><span class="no sans">01</span><span class="gesture">张开手掌</span><span class="act sans">Galaxy · 星系展开</span></button>
       <button type="button" data-act="compact"><span class="no sans">02</span><span class="gesture">握拳</span><span class="act sans">Compact · 收拢成树</span></button>
       <button type="button" data-act="memory"><span class="no sans">03</span><span class="gesture">捏合</span><span class="act sans">Memory · 照片放大</span></button>
-      <button type="button" data-act="greeting"><span class="no sans">04</span><span class="gesture">比 V</span><span class="act sans">Greeting · 金色粒子</span></button>
+      <button type="button" data-act="greeting"><span class="no sans">04</span><span class="gesture">比 V</span><span class="act sans">Greeting · 祝福</span></button>
       <button type="button" data-act="swipe"><span class="no sans">05</span><span class="gesture">左右滑动</span><span class="act sans">Move · 转动 / 换照片</span></button>
       <button type="button" data-act="back"><span class="no sans">06</span><span class="gesture">翻手背</span><span class="act sans">Back · 净屏</span></button>
       <button type="button" data-act="reset"><span class="no sans">07</span><span class="gesture">拖动旋转</span><span class="act sans">Drag · 无摄像头漫游</span></button>
@@ -693,7 +699,7 @@
               "  halo = mix(halo, bokeh, vDof);",
               "  float alpha = (core + halo) * vTw * 0.94 * (1.0 - vE * 0.08);",
               "  alpha *= mix(1.0 - vE * 0.16, 1.02 * smoothstep(0.12, 0.8, vE), uFadeIn);",
-              "  alpha *= (1.0 - vDepth * 0.34) * (1.0 - uGreet * 0.982);",
+              "  alpha *= (1.0 - vDepth * 0.34);",
               "  alpha *= 1.0 - vDof * 0.42;",
               /* cool / warm layering: far + left side cool, near + right side warm */
               "  vec3 warmT = vec3(1.10, 0.93, 0.80);",
@@ -835,7 +841,7 @@
               "      sin(vUv.x * 314.0 + vUv.y * 220.0) * sin(vUv.y * 170.0));",
               "  c += vec3(0.78, 0.86, 1.0) * frost * 0.11;",
               "  c += vec3(0.32, 0.16, 0.05) * smoothstep(0.45, 0.0, vUv.y) * 0.35;",
-              "  float alpha = e * 0.3 * tiers * needles * smoothstep(0.0, 0.14, vUv.y) * (1.0 - uGreet * 0.95);",
+              "  float alpha = e * 0.3 * tiers * needles * smoothstep(0.0, 0.14, vUv.y);",
               "  gl_FragColor = vec4(c, alpha);",
               "}"
             ].join("\n")
@@ -974,7 +980,7 @@
               "void main() {",
               "  float edge = 1.0 - abs(vSide);",
               "  float vis = mix(0.5, 0.94, smoothstep(0.05, 0.8, vE));",
-              "  float alpha = smoothstep(0.0, 0.42, edge) * vis * (1.0 - uGreet * 0.98);",
+              "  float alpha = smoothstep(0.0, 0.42, edge) * vis;",
               "  alpha *= smoothstep(0.1, 0.17, vU) * smoothstep(0.99, 0.93, vU);",
               "  float sheen = 0.84 + 0.26 * sin(vU * 90.0 - uTime * 1.4 + vSide * 2.2);",
               "  vec3 c = mix(uColA, uColB, 0.5 + 0.5 * vSide) * vShade * sheen;",
@@ -1232,7 +1238,7 @@
               /* a sparkle that rolls across the flakes once per two beats */
               "  float roll = pow(0.5 + 0.5 * sin(uTime * 3.7699 - vPhase * 18.85), 5.0);",
               "  tw *= 0.86 + 0.42 * roll * uBeat;",
-              "  gl_FragColor = vec4(uColor, shape * uAlpha * vFade * tw * (1.0 - vDof * 0.28) * (1.0 - uGreet * 0.88));",
+              "  gl_FragColor = vec4(uColor, shape * uAlpha * vFade * tw * (1.0 - vDof * 0.28));",
               "}"
             ].join("\n")
           });
@@ -1524,170 +1530,9 @@
             orbitY: rand(-1.5, -0.4), bobPh: rand(0, 6.28) });
         }
 
-        /* ================= greeting: gold particle "Merry Christmas" =================
-           比 V 时金色粒子从星系里聚成字，椭圆光环绕字流动；干净、高级，
-           不写 To 谁。字形从 canvas 采样，粒子在 GPU 上 morph。 */
-        var greetingGroup = new THREE.Group();
-        greetingGroup.visible = false;
-        scene.add(greetingGroup);
-        var greetMaterial = new THREE.ShaderMaterial({
-          uniforms: { uTime: shared.uTime, uScale: shared.uScale,
-            uGreet: shared.uGreet },
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-          vertexShader: [
-            "attribute vec3 aFrom; attribute vec3 aColor;",
-            "attribute float aSize; attribute float aPhase; attribute float aDelay;",
-            "uniform float uTime; uniform float uScale; uniform float uGreet;",
-            "varying vec3 vColor; varying float vA;",
-            "void main() {",
-            "  float g = smoothstep(aDelay, aDelay + 0.55, uGreet);",
-            "  g = g * g * (3.0 - 2.0 * g);",
-            "  vec3 from = aFrom;",
-            "  float swirl = (1.0 - g) * 1.6 + uTime * 0.03 * (1.0 - g);",
-            "  float cs = cos(swirl); float sn = sin(swirl);",
-            "  from.xz = mat2(cs, -sn, sn, cs) * from.xz;",
-            "  vec3 p = mix(from, position, g);",
-            "  p.x += sin(uTime * 0.9 + aPhase * 6.2831) * 0.012 * g;",
-            "  p.y += cos(uTime * 0.8 + aPhase * 6.2831) * 0.012 * g;",
-            "  float chase = 0.72 + 0.28 * sin(uTime * 2.2 - aPhase * 12.566);",
-            "  vA = g * chase;",
-            "  vColor = aColor;",
-            "  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
-            "  gl_PointSize = aSize * uScale * 1.55 * (0.35 + 0.65 * g) / -mv.z;",
-            "  gl_Position = projectionMatrix * mv;",
-            "}"
-          ].join("\n"),
-          fragmentShader: [
-            "varying vec3 vColor; varying float vA;",
-            "void main() {",
-            "  vec2 uv = gl_PointCoord - 0.5;",
-            "  float d = length(uv) * 2.0;",
-            "  float fall = clamp(1.0 - d, 0.0, 1.0);",
-            "  float alpha = fall * fall * vA;",
-            "  vec3 c = mix(vColor, vec3(1.0, 0.98, 0.92), smoothstep(0.45, 0.0, d) * 0.45);",
-            "  gl_FragColor = vec4(c, alpha);",
-            "}"
-          ].join("\n")
-        });
-        function greetPoints(items) {
-          var n = items.length;
-          var pos = new Float32Array(n * 3), from = new Float32Array(n * 3);
-          var col = new Float32Array(n * 3), siz = new Float32Array(n);
-          var pha = new Float32Array(n), del = new Float32Array(n);
-          items.forEach(function (it, i) {
-            pos.set(it.to, i * 3);
-            var a = Math.random() * Math.PI * 2, rr = rand(1.6, 5.4);
-            from.set([Math.cos(a) * rr, rand(-2.3, 2.5), Math.sin(a) * rr * 0.7], i * 3);
-            tmpColor.set(it.c);
-            var b = 0.85 + Math.random() * 0.6;
-            col[i * 3] = tmpColor.r * b; col[i * 3 + 1] = tmpColor.g * b;
-            col[i * 3 + 2] = tmpColor.b * b;
-            siz[i] = it.sz; pha[i] = it.ph; del[i] = it.delay;
-          });
-          var geo = new THREE.BufferGeometry();
-          geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-          geo.setAttribute("aFrom", new THREE.BufferAttribute(from, 3));
-          geo.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
-          geo.setAttribute("aSize", new THREE.BufferAttribute(siz, 1));
-          geo.setAttribute("aPhase", new THREE.BufferAttribute(pha, 1));
-          geo.setAttribute("aDelay", new THREE.BufferAttribute(del, 1));
-          var pts = new THREE.Points(geo, greetMaterial);
-          pts.frustumCulled = false;
-          return pts;
-        }
-        var greetPool = null;
-        (function buildGreetingText() {
-          var W = 1200, H = 520;
-          var c = document.createElement("canvas"); c.width = W; c.height = H;
-          var g = c.getContext("2d");
-          g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-          function fitFont(text, px) {
-            g.font = "700 " + px + "px Georgia, 'Times New Roman', serif";
-            var w = g.measureText(text).width;
-            if (w > 1060) {
-              px = Math.floor(px * 1060 / w);
-              g.font = "700 " + px + "px Georgia, 'Times New Roman', serif";
-            }
-            return px;
-          }
-          fitFont("Merry", 168);
-          g.fillText("Merry", W / 2 + 96, 128);
-          fitFont("Christmas", 196);
-          g.fillText("Christmas", W / 2, 348);
-          var data = g.getImageData(0, 0, W, H).data;
-          var items = [];
-          var GOLD = ["#ffe9bb", "#f2c49b", "#e9c37c", "#fff3d6", "#ffd98a"];
-          for (var y = 0; y < H; y += 3) {
-            for (var x = 0; x < W; x += 3) {
-              if (data[(y * W + x) * 4 + 3] > 120 && Math.random() < 0.92) {
-                var roll = Math.random();
-                items.push({
-                  to: [(x - W / 2) / W * 7.7 + rand(-0.014, 0.014),
-                       (H / 2 - y) / W * 7.7 + 0.32 + rand(-0.014, 0.014),
-                       rand(-0.035, 0.035)],
-                  c: roll < 0.06 ? "#ffb7d5" : roll < 0.12 ? "#ffffff" :
-                     GOLD[Math.floor(Math.random() * GOLD.length)],
-                  sz: 0.5 + Math.random() * 0.62,
-                  ph: Math.random(),
-                  delay: Math.random() * 0.34
-                });
-              }
-            }
-          }
-          if (items.length > 9500) {
-            var step = items.length / 9500, kept = [];
-            for (var i = 0; i < items.length; i += step) kept.push(items[Math.floor(i)]);
-            items = kept;
-          }
-          greetingGroup.add(greetPoints(items));
-
-          /* elliptical particle rings swooshing round the words */
-          var ringItems = [];
-          var RINGS = [
-            { rx: 4.75, ry: 1.18, rot: -0.17, cy: 0.28, n: 1050 },
-            { rx: 5.05, ry: 1.42, rot: 0.1, cy: 0.42, n: 900 },
-            { rx: 4.35, ry: 0.96, rot: -0.34, cy: 0.16, n: 750 }
-          ];
-          RINGS.forEach(function (ring) {
-            for (var k = 0; k < ring.n; k++) {
-              var a = (k / ring.n) * Math.PI * 2 + rand(-0.012, 0.012);
-              var ex = Math.cos(a) * ring.rx * rand(0.985, 1.015);
-              var ey = Math.sin(a) * ring.ry * rand(0.94, 1.06);
-              var cs = Math.cos(ring.rot), sn = Math.sin(ring.rot);
-              var roll = Math.random();
-              ringItems.push({
-                to: [ex * cs - ey * sn, ex * sn + ey * cs + ring.cy,
-                     Math.sin(a) * 0.55 + rand(-0.05, 0.05)],
-                c: roll < 0.55 ? "#e9c37c" : roll < 0.78 ? "#ffe9bb" :
-                   roll < 0.92 ? "#ffb7d5" : "#ffffff",
-                sz: 0.42 + Math.random() * 0.6,
-                ph: (a / (Math.PI * 2)) % 1,
-                delay: 0.12 + Math.random() * 0.3
-              });
-            }
-          });
-          greetingGroup.add(greetPoints(ringItems));
-
-          /* warm glow pooled under the words, like candlelight */
-          var pool = new THREE.Sprite(new THREE.SpriteMaterial({
-            map: glowTexture([[0, "rgba(255,214,150,0.5)"], [0.55, "rgba(230,170,100,0.18)"],
-                              [1, "rgba(210,150,90,0)"]]),
-            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-            opacity: 0
-          }));
-          pool.position.set(0, -1.55, -0.8);
-          pool.scale.set(9.5, 3.4, 1);
-          greetPool = pool;
-          greetingGroup.add(pool);
-        })();
-        function placeGreeting(t) {
-          greetingGroup.visible = greetingFactor > 0.015;
-          if (!greetingGroup.visible) return;
-          greetingGroup.rotation.y = Math.sin(t * 0.35) * 0.07;
-          greetingGroup.rotation.x = -0.05 + Math.sin(t * 0.28) * 0.02;
-          greetingGroup.position.y = 0.34 + Math.sin(t * 0.6) * 0.04;
-          if (greetPool) greetPool.material.opacity = greetingFactor * 0.85;
-        }
+        /* ================= greeting (比 V) =================
+           DOM overlay only: English wish + subtitle + 7 cards over the
+           still-visible tree. No particle text, no tree fade-out. */
 
         /* ---- floating snowflakes & stars that ring the expanded galaxy ---- */
         function flakeTexture() {
@@ -1770,7 +1615,7 @@
               f.y + Math.sin(t * 0.7 + f.bobPh) * 0.18,
               Math.sin(a) * f.r * 0.72);
             var tw = Math.pow(Math.max(Math.sin(t * 1.15 + f.bobPh * 3.1), 0), 3);
-            f.mat.opacity = e * (0.1 + 0.72 * tw) * (1 - greetingFactor);
+            f.mat.opacity = e * (0.1 + 0.72 * tw);
             var sc = f.base * (0.72 + 0.42 * tw);
             f.spr.scale.set(sc, sc, 1);
             f.mat.rotation += dt * 0.1;
@@ -1784,7 +1629,7 @@
               f.y + Math.sin(t * 0.8 + f.bobPh) * 0.16,
               Math.sin(a) * f.r * 0.78);
             var breathe = 0.78 + 0.22 * Math.sin(t * 0.9 + f.bobPh * 2.4);
-            f.mat.opacity = e * 0.88 * breathe * (1 - greetingFactor);
+            f.mat.opacity = e * 0.88 * breathe;
             f.mat.rotation += f.rotSp * dt;
             f.spr.visible = e > 0.02;
           });
@@ -1816,7 +1661,7 @@
               g.spr.position.set(Math.cos(a) * r, treeY(u), Math.sin(a) * r);
             }
             var flash = Math.pow(Math.max(Math.sin(Math.PI * f), 0), 9);
-            g.mat.opacity = flash * 0.8 * (1 - e) * (1 - greetingFactor) * (reduced ? 0.6 : 1);
+            g.mat.opacity = flash * 0.8 * (1 - e) * (reduced ? 0.6 : 1);
             var sc = g.base * (0.55 + 0.75 * flash);
             g.spr.scale.set(sc, sc, 1);
             g.mat.rotation += 0.004;
@@ -1829,7 +1674,7 @@
           COMPACT:  { name: "Compact",  cn: "收拢成树", spread: 0,    cell: 1 },
           GALAXY:   { name: "Galaxy",   cn: "星系展开", spread: 1,    cell: 0 },
           MEMORY:   { name: "Memory",   cn: "记忆碎片", spread: 0.82, cell: 2 },
-          GREETING: { name: "Greeting", cn: "金色粒子", spread: 0.9,  cell: 3 }
+          GREETING: { name: "Greeting", cn: "祝福", spread: 0,  cell: 3 }
         };
         var mode = "", modeChangedAt = 0; /* setMode("COMPACT") below performs the first sync */
         var spread = 0, spreadTarget = 0, spreadVel = 0;
@@ -1845,6 +1690,9 @@
         var greetingEl = document.getElementById("greeting");
         var inscriptionEl = document.getElementById("inscription");
         var lastWish = -1, greetingTimer = 0, sliderHeld = false;
+        /* snapshot taken on entering MEMORY so leaving it restores the
+           exact pre-photo camera zoom + quality tier (see setMode) */
+        var preMemoryZoom = null, preMemoryTier = null;
 
         function flashGuide(idx) {
           var b = guideBtns[idx];
@@ -1862,6 +1710,26 @@
             if (opts.spread !== undefined) spreadTarget = opts.spread;
             if (next === "MEMORY") updateMemLabel();
             return;
+          }
+          /* Pinch-return fix: held-pinch zoom writes the GLOBAL zoomTarget
+             (closing fingers to release pushes it toward 1.7 = camera far
+             = tree small) and MEMORY's expanded scene can drop the quality
+             tier. Neither was ever restored. Snapshot on entry, restore
+             exactly on exit to any non-MEMORY mode. */
+          if (next === "MEMORY" && mode !== "MEMORY") {
+            preMemoryZoom = (typeof zoomTarget === "number" && isFinite(zoomTarget)) ? zoomTarget : 1;
+            preMemoryTier = (typeof qualityTier === "number") ? qualityTier : null;
+          } else if (mode === "MEMORY" && next !== "MEMORY") {
+            if (preMemoryZoom !== null) { zoomTarget = preMemoryZoom; zoomMul = preMemoryZoom; }
+            pinchBaseRatio = 0;
+            if (preMemoryTier !== null && typeof qualityTier === "number" &&
+                qualityTier !== preMemoryTier && typeof applyQuality === "function")
+              applyQuality(preMemoryTier);
+            /* stale slow-frame EMA from the photo scene must not instantly
+               re-downgrade the restored tier */
+            if (typeof frameEMA === "number") frameEMA = Math.min(frameEMA, 17);
+            goodTimer = 0; qualityTimer = 0;
+            preMemoryZoom = null; preMemoryTier = null;
           }
           mode = next;
           modeChangedAt = performance.now();
@@ -1945,10 +1813,6 @@
           shared.uOrbitScale.value = orbitScale;
           tree.position.set(centerX, centerY, 0);
           orbitGroup.position.set(centerX, centerY, 0);
-          greetingGroup.position.x = centerX * 0.82;
-          var greetScale = aspect < 0.72 ? 0.6 : aspect < 1.05 ? 0.78 :
-                           aspect < 1.45 ? 0.92 : 1.02;
-          greetingGroup.scale.setScalar(greetScale);
         }
         window.addEventListener("resize", layout);
         layout();
@@ -2304,7 +2168,7 @@
             }
           } else if (g === "v") {
             followSpread = null; handRotVel = 0;
-            gestureFeedback("比 V · 金色粒子祝福", "ok", true);
+            gestureFeedback("比 V · 祝福", "ok", true);
             if (entered && vArmed && mode !== "GREETING") {
               vArmed = false;
               setMode("GREETING");
@@ -2604,7 +2468,7 @@
                 handsReady = true;
                 lastHandAt = performance.now();
                 gestureFeedback("把手放到镜头前 · 张开手掌试试", "idle", true);
-                toast("手势识别好了：张开手掌展开星系，移动手转动，捏合放大照片，比 V 看金色粒子");
+                toast("手势识别好了：张开手掌展开星系，移动手转动，捏合放大照片，比 V 看祝福");
               }
             }).catch(function () {
               done();
@@ -2821,7 +2685,7 @@
               photo.group.quaternion.slerp(tmpQ, focusK);
               photo.front.material.opacity = 1;
               photo.back.material.opacity = 1;
-              photo.glow.material.opacity = 0.38 * (1 - greetingFactor);
+              photo.glow.material.opacity = 0.38;
               return;
             }
             /* compact: tucked onto the tree surface */
@@ -2850,10 +2714,10 @@
               tmpQ.setFromEuler(tmpE.set(-0.06, Math.atan2(cx, cz), photo.tilt));
             }
             photo.group.quaternion.slerp(tmpQ, 1 - Math.exp(-dt * 5.2));
-            var op = (1 - memoryFactor * 0.5) * (1 - greetingFactor * 0.995);
+            var op = (1 - memoryFactor * 0.5);
             photo.front.material.opacity = op;
             photo.back.material.opacity = op;
-            photo.glow.material.opacity = (0.07 + e * 0.12) * (1 - greetingFactor) *
+            photo.glow.material.opacity = (0.07 + e * 0.12) *
               (1 - memoryFactor * 0.6);
           });
         }
@@ -2873,7 +2737,7 @@
             gift.mesh.rotation.y = gift.rotY + e * t * 0.35 + treeRotY * (1 - e);
             gift.mesh.rotation.z = e * Math.sin(t * 0.9 + gift.bobPh) * 0.14;
             gift.mesh.rotation.x = e * Math.cos(t * 0.8 + gift.bobPh) * 0.1;
-            gift.mesh.scale.setScalar((1 - e * 0.3) * (1 - greetingFactor * 0.88));
+            gift.mesh.scale.setScalar(1 - e * 0.3);
           });
         }
         function placeOrnaments(e, t) {
@@ -2897,7 +2761,7 @@
            Gorgeous first, but frame rate is defended in tiers: resolution
            first, then particle density (points grow slightly to compensate),
            then the soft foreground layers. Steps down within ~0.7s of
-           sustained slow frames; steps back up only after 7s of headroom,
+           sustained slow frames; steps back up after 3.5s of headroom,
            so it never oscillates. Camera mode applies a mild extra trim. */
         var lastT = performance.now(), elapsed = 0;
         var frameEMA = 16, qualityTimer = 0, goodTimer = 0, pctShown = -1;
@@ -2925,7 +2789,9 @@
           stardust.visible = tier < 2;
           pointScaleMul = 1 + (1 - frac) * 0.38;
           if (Math.abs(nextDpr - dpr) > 0.01) { dpr = nextDpr; layout(); }
-          else layout();
+          else shared.uScale.value = window.innerHeight * dpr * 0.052 * pointScaleMul;
+          /* (layout() would renderer.setSize() = realloc the buffer: a hitch
+             on every tier change even when nothing about size changed) */
         }
         function frame(now) {
           requestAnimationFrame(frame);
@@ -2943,9 +2809,11 @@
             if (frameEMA > 21 && qualityTier < 3) {
               applyQuality(qualityTier + 1);
               goodTimer = 0;
-            } else if (frameEMA < 12.5 && qualityTier > 0) {
+            } else if (frameEMA < 18 && qualityTier > 0) {
+              /* 18ms: above the 16.7ms of a healthy 60Hz frame, below the
+                 21ms downgrade line — hysteresis without a dead zone */
               goodTimer += 0.7;
-              if (goodTimer > 7) { applyQuality(qualityTier - 1); goodTimer = 0; }
+              if (goodTimer > 3.5) { applyQuality(qualityTier - 1); goodTimer = 0; }
             } else goodTimer = 0;
           }
 
@@ -2978,7 +2846,7 @@
             (1 - Math.exp(-dt * 2.8));
           memoryFactor += ((mode === "MEMORY" ? 1 : 0) - memoryFactor) *
             (1 - Math.exp(-dt * 4.2));
-          shared.uGreet.value = greetingFactor;
+          shared.uGreet.value = 0; /* greeting never fades the tree */
           novaPoints.visible = e > 0.02;
           corePoints.visible = e > 0.02;
           foliage.visible = e > 0.02;
@@ -3005,34 +2873,33 @@
           /* starburst crowns the tree in both scenes */
           var starPulse = 1 + 0.022 * Math.sin(t * 1.9);
           star.position.y = lerp(TREE_TOP + 0.37, TREE_TOP + 0.18, e) + Math.sin(t * 1.3) * 0.03;
-          star.scale.setScalar(0.62 * starPulse * (1 - greetingFactor * 0.65));
+          star.scale.setScalar(0.62 * starPulse);
           star.rotation.y = Math.sin(t * 0.55) * 0.35;
           starGlow.position.y = star.position.y + 0.02;
           starGlow.scale.setScalar((1.4 + 0.1 * Math.sin(t * 1.9)) * (1 - e * 0.15));
-          starGlow.material.opacity = 0.22 * (1 - greetingFactor * 0.97);
+          starGlow.material.opacity = 0.22;
           starGlow.material.rotation = t * 0.04;
           starLight.position.y = star.position.y + 0.15;
-          halo.material.opacity = ((0.24 - e * 0.08) + 0.03 * Math.sin(t * 1.2)) *
-            (1 - greetingFactor * 0.88);
-          stageDisc.material.opacity = (1 - e * 0.55) * (1 - greetingFactor * 0.92);
-          stand.scale.setScalar(Math.max(0.1, (1 - e * 0.88) * (1 - greetingFactor * 0.7)));
-          trunk.scale.setScalar(Math.max(0.1, (1 - e * 0.88) * (1 - greetingFactor * 0.7)));
+          halo.material.opacity = ((0.24 - e * 0.08) + 0.03 * Math.sin(t * 1.2));
+          stageDisc.material.opacity = (1 - e * 0.55);
+          stand.scale.setScalar(Math.max(0.1, (1 - e * 0.88)));
+          trunk.scale.setScalar(Math.max(0.1, (1 - e * 0.88)));
           /* nova core: bright heart of the exploded galaxy */
           var burstPulse = 1 + 0.06 * Math.sin(t * 2.1);
-          coreBurst.material.opacity = e * 0.34 * (1 - greetingFactor * 0.92);
+          coreBurst.material.opacity = e * 0.34;
           coreBurst.scale.set(6.6 * burstPulse * (0.7 + 0.3 * e),
                               6.6 * burstPulse * (0.7 + 0.3 * e), 1);
-          coreHeart.material.opacity = e * 0.46 * (1 - greetingFactor * 0.94);
+          coreHeart.material.opacity = e * 0.46;
           coreHeart.scale.set(2.7 * burstPulse, 2.7 * burstPulse, 1);
-          ornaments.material.opacity = 1 - greetingFactor * 0.94;
-          ornaments.visible = greetingFactor < 0.97;
+          ornaments.material.opacity = 1;
+          ornaments.visible = true;
           stageRings.forEach(function (ring, i) {
             ring.material.opacity = (0.34 + 0.14 * Math.sin(t * 1.6 + i * 1.7)) *
-              (1 - e * 0.6) * (1 - greetingFactor);
+              (1 - e * 0.6);
             ring.rotation.y = t * (i === 0 ? 0.07 : -0.05);
           });
           orbitRings.forEach(function (ring) {
-            ring.material.opacity = e * 0.5 * (1 - greetingFactor);
+            ring.material.opacity = e * 0.5;
             ring.rotation.z = orbitPhase * ring.userData.speed * 3.2;
             ring.rotation.x = 0.5 + Math.sin(t * 0.3 + ring.userData.speed * 20) * 0.05;
           });
@@ -3041,14 +2908,13 @@
               Math.abs(greetingFactor - (frame._lastG || 0)) > 0.004) {
             frame._lastE = e;
             frame._lastG = greetingFactor;
-            bgExpandEl.style.opacity = (e * (1 - greetingFactor * 0.84)).toFixed(3);
+            bgExpandEl.style.opacity = e.toFixed(3);
             expandShadeEl.style.opacity =
-              Math.min(1, e * 0.62 + greetingFactor * 0.5).toFixed(3);
+              Math.min(1, e * 0.62).toFixed(3); /* no greeting darkening */
           }
           placeFloaters(e, t, dt);
           placeSparkles(e, t, dt);
           placeGlints(e, t);
-          placeGreeting(t);
           placePhotos(e, t, dt);
           placeGifts(e, t, dt);
           placeOrnaments(e, t);
@@ -3058,7 +2924,7 @@
           parallaxX += (parallaxTX - parallaxX) * (1 - Math.exp(-dt * 4.5));
           parallaxY += (parallaxTY - parallaxY) * (1 - Math.exp(-dt * 4.5));
           var dist = baseDist * zoomMul * (1 + e * 0.14) *
-            (1 - memoryFactor * 0.1) * (1 - greetingFactor * 0.05);
+            (1 - memoryFactor * 0.1);
           camera.position.x = parallaxX * 0.55;
           camera.position.y = 0.35 - parallaxY * 0.32 + e * 0.55;
           camera.position.z += (dist - camera.position.z) * (1 - Math.exp(-dt * 4.6));
@@ -3149,7 +3015,7 @@
             mode = next;
             var cfg = {
               GALAXY: ["Galaxy", "星系展开", 1], COMPACT: ["Compact", "收拢成树", 0],
-              MEMORY: ["Memory", "照片放大", 0.35], GREETING: ["Greeting", "金色粒子", 0.55]
+              MEMORY: ["Memory", "照片放大", 0.35], GREETING: ["Greeting", "祝福", 0]
             }[next];
             if (!cfg) return;
             spreadTarget = cfg[2];
@@ -3343,13 +3209,15 @@
               polaroid(photos[memIdx], cx, H * 0.52, Math.min(W * 0.62, H * 0.42), Math.sin(t * 0.8) * 0.02);
             } else if (mode === "GREETING") {
               ctx.textAlign = "center";
-              ctx.fillStyle = "#f6d9a0";
-              ctx.shadowColor = "rgba(246,201,160,.8)"; ctx.shadowBlur = 24;
-              ctx.font = "italic 600 " + Math.min(64, W * 0.11) + "px Georgia, serif";
-              ctx.fillText("Merry Christmas", cx, H * 0.46);
-              ctx.font = Math.min(19, W * 0.042) + "px serif";
+              ctx.fillStyle = "#fff3e2";
+              ctx.shadowColor = "rgba(255,183,213,.8)"; ctx.shadowBlur = 24;
+              ctx.font = "600 " + Math.min(40, W * 0.072) + "px Georgia, serif";
+              ctx.fillText("May your Christmas be", cx, H * 0.40);
+              ctx.fillText("filled with joy, happiness,", cx, H * 0.40 + Math.min(40, W * 0.072) * 1.25);
+              ctx.fillText("and warm holiday cheer.", cx, H * 0.40 + Math.min(40, W * 0.072) * 2.5);
+              ctx.font = "italic " + Math.min(19, W * 0.042) + "px Georgia, serif";
               ctx.fillStyle = "#ffe9f2";
-              ctx.fillText("愿这个冬天，星光与好运都向你靠近。", cx, H * 0.46 + Math.min(64, W * 0.11) * 0.85);
+              ctx.fillText("A season of peace, love, and beautiful memories.", cx, H * 0.40 + Math.min(40, W * 0.072) * 3.6);
               ctx.shadowBlur = 0;
             }
           }
