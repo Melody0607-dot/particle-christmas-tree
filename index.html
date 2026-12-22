@@ -450,6 +450,12 @@
         .greeting .wish-wrap, .greeting .card, .greeting .wish-sub, .greeting .btn {
           transition: opacity .2s ease !important; filter: none !important; }
       }
+      body::after { content: ""; position: fixed; inset: 0; z-index: 3; pointer-events: none;
+        background: radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(12,4,24,.55) 100%); }
+      .cam { border-radius: 20px; }
+      .guide button { transition: transform .2s ease, filter .2s ease; }
+      .guide button:hover, .guide button:focus-visible { transform: translateY(-3px); filter: brightness(1.2); }
+      .guide button.active { text-shadow: 0 0 12px rgba(255,214,150,.85); }
     </style>
   </head>
   <body>
@@ -2510,28 +2516,91 @@
           });
           return handsLoadPromise;
         }
+        /* hand tracking in a background thread, so inference never blocks rendering.
+           Any failure falls back to the on-page recogniser. */
+        var workerFailed = false;
+        function canUseWorker() {
+          return !workerFailed && !!(window.Worker && window.createImageBitmap && window.OffscreenCanvas);
+        }
+        function workerSource() {
+          var CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.35";
+          var MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+          return 'var exports={},module={exports:exports},lm;' +
+            'onmessage=async function(e){try{if(e.data==="init"){' +
+            'importScripts("' + CDN + '/vision_bundle.cjs");var V=module.exports;' +
+            'var files=await V.FilesetResolver.forVisionTasks("' + CDN + '/wasm");' +
+            'lm=await V.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:"' + MODEL + '",delegate:"CPU"},' +
+            'runningMode:"VIDEO",numHands:1,minHandDetectionConfidence:0.55,minTrackingConfidence:0.5});' +
+            'postMessage({ready:true});return;}' +
+            'var r=lm.detectForVideo(e.data,performance.now());e.data.close();' +
+            'postMessage({multiHandLandmarks:r.landmarks,multiHandedness:(r.handedness||r.handednesses).map(function(h){return{label:h[0].categoryName}})});' +
+            '}catch(err){postMessage({error:String(err)})}};';
+        }
+        function workerHands() {
+          var url = URL.createObjectURL(new Blob([workerSource()], { type: "text/javascript" }));
+          var w = new Worker(url), cb = null, pending = null, legacy = null, closed = false, loaded;
+          var ready = new Promise(function (resolve, reject) { loaded = { ok: resolve, no: reject }; });
+          var timer = setTimeout(function () { fail(); }, 15000);
+          function fail() {
+            if (closed || legacy) return;
+            workerFailed = true; clearTimeout(timer); w.terminate(); api.isWorker = false;
+            legacy = new Hands({ locateFile: function (f) { return HANDS_BASES[handsBaseIdx] + "/" + f; } });
+            legacy.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.55, minTrackingConfidence: 0.5 });
+            legacy.onResults(cb);
+            loaded.no(new Error("worker unavailable"));
+            if (pending) { pending.no(new Error("worker unavailable")); pending = null; }
+          }
+          w.onerror = fail;
+          w.onmessage = function (e) {
+            if (e.data.error) return fail();
+            if (e.data.ready) { clearTimeout(timer); return loaded.ok(); }
+            if (cb && !closed) cb(e.data);
+            if (pending) { pending.ok(); pending = null; }
+          };
+          w.postMessage("init");
+          ready.catch(function () {});
+          var api = {
+            isWorker: true,
+            setOptions: function () {},
+            onResults: function (f) { cb = f; },
+            send: function (input) {
+              if (legacy) return legacy.send(input);
+              return ready.then(function () { return createImageBitmap(input.image); }).then(function (bmp) {
+                return new Promise(function (ok, no) { pending = { ok: ok, no: no }; w.postMessage(bmp, [bmp]); });
+              }).catch(function (err) { if (legacy) return legacy.send(input); throw err; });
+            },
+            close: function () {
+              closed = true; clearTimeout(timer); w.terminate(); URL.revokeObjectURL(url);
+              if (legacy && legacy.close) legacy.close();
+            }
+          };
+          return api;
+        }
+
         function initHands() {
-          handsObj = new Hands({
+          handsObj = canUseWorker() ? workerHands() : new Hands({
             locateFile: function (file) {
               return HANDS_BASES[handsBaseIdx] + "/" + file;
             }
           });
-          handsObj.setOptions({ maxNumHands: 2, modelComplexity: 0,
+          handsObj.setOptions({ maxNumHands: 1, modelComplexity: 0,
             minDetectionConfidence: 0.55, minTrackingConfidence: 0.5 });
           handsObj.onResults(onHandResults);
         }
         var sendDurEMA = 34;
         function resetInferencePace() { sendDurEMA = 34; }
         function startPump(token) {
-          var sending = false;
+          var sending = false, lastVideoTime = -1;
           sendDurEMA = 34;
           (function pump() {
             if (!camRunning || token !== camStartToken || !handsObj) return;
-            if (sending || camVideo.readyState < 2) {
+            if (sending || document.hidden || camVideo.readyState < 2 ||
+                camVideo.currentTime === lastVideoTime) {
               camTimer = setTimeout(pump, 12);
               return;
             }
             sending = true;
+            lastVideoTime = camVideo.currentTime;
             var t0 = performance.now();
             var done = function () {
               sending = false;
@@ -2541,7 +2610,8 @@
                  rate the device sustains (~20-30 fps) instead of a fixed
                  12 fps, and the render loop interpolates between samples */
               if (camRunning && token === camStartToken)
-                camTimer = setTimeout(pump, clamp(sendDurEMA * 0.2, 6, 24));
+                camTimer = setTimeout(pump, clamp(handsObj.isWorker ? 40 - dur : Math.max(75, sendDurEMA * 2.2) - dur,
+                  handsObj.isWorker ? 4 : 24, 140));
             };
             handsObj.send({ image: camVideo }).then(function () {
               done();
@@ -2839,6 +2909,80 @@
           ornaments.instanceMatrix.needsUpdate = true;
         }
 
+        /* expansion fireworks: GPU-only (scale / rotate / fade), no per-frame vertex work */
+        var PALETTE = [0xffd98a, 0xff8fc4, 0x9fd8ff, 0xc7a6ff, 0xffffff].map(function (c) { return new THREE.Color(c); });
+        function sparkCloud(n, gen, size) {
+          var pos = [], col = [];
+          for (var i = 0; i < n; i++) {
+            var q = gen(i), c = PALETTE[q[3] % PALETTE.length];
+            pos.push(q[0], q[1], q[2]); col.push(c.r, c.g, c.b);
+          }
+          var geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+          geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+          var p = new THREE.Points(geo, new THREE.PointsMaterial({ map: glowTexture([[0, "rgba(255,255,255,1)"], [0.3, "rgba(255,255,255,.7)"], [1, "rgba(255,255,255,0)"]]),
+            size: size, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+          p.visible = false; p.frustumCulled = false; orbitGroup.add(p);
+          return p;
+        }
+        var bursts = [0.16, 0.11].map(function (size) {
+          return sparkCloud(IS_SMALL ? 220 : 380, function () {
+            var a = rand(0, 6.283), z = rand(-1, 1), h = Math.sqrt(1 - z * z), r = rand(0.75, 1.05);
+            return [Math.cos(a) * h * r, z * r, Math.sin(a) * h * r, Math.floor(rand(0, 5))];
+          }, size);
+        });
+        var swirl = sparkCloud(IS_SMALL ? 360 : 600, function (i) {
+          var u = Math.random(), arm = i % 4, a = arm * 1.571 + u * 5.2 + rand(-0.18, 0.18), r = 0.5 + u * 4.2;
+          return [Math.cos(a) * r, rand(-0.16, 0.16), Math.sin(a) * r, arm];
+        }, 0.12);
+        var waves = [0xffd98a, 0xff8fc4, 0x9fd8ff].map(function (c) {
+          var m = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 96), new THREE.MeshBasicMaterial({ color: c,
+            transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+          m.visible = false; orbitGroup.add(m);
+          return m;
+        });
+        var burstAge = 9, burstArmed = true;
+        function placeFireworks(e, t, dt) {
+          if (burstArmed && e > 0.12) { burstArmed = false; burstAge = 0; }
+          if (e < 0.04) burstArmed = true;
+          burstAge += dt;
+          bursts.forEach(function (p, k) {
+            var x = clamp((burstAge - k * 0.22) / (1.7 + k * 0.4), 0, 1);
+            p.visible = !reduced && x > 0 && x < 1;
+            p.scale.setScalar(0.3 + (5.2 - k * 1.4) * (1 - Math.pow(1 - x, 3)));
+            p.rotation.y = x * (k ? -1.1 : 0.8);
+            p.position.y = -x * x * 0.7;
+            p.material.opacity = 1 - x * x;
+          });
+          waves.forEach(function (m, k) {
+            var x = clamp((burstAge - k * 0.16) / 1.25, 0, 1);
+            m.visible = !reduced && x > 0 && x < 1;
+            m.scale.setScalar(0.2 + 5.5 * (1 - Math.pow(1 - x, 3)));
+            m.rotation.set(k * 0.5 - 0.3, k * 0.35, 0);
+            m.material.opacity = (1 - x) * 0.75;
+          });
+          swirl.visible = e > 0.03;
+          swirl.material.opacity = e * (0.75 + 0.2 * Math.sin(t * 1.7));
+          swirl.scale.setScalar(0.25 + 0.75 * e);
+          swirl.rotation.set(0.34, -t * (reduced ? 0.04 : 0.28), 0.1);
+        }
+
+        /* golden fairy-light spiral */
+        var lightTex = glowTexture([[0, "rgba(255,255,245,1)"], [0.25, "rgba(255,214,140,.85)"], [1, "rgba(255,180,90,0)"]]);
+        var strands = [0, 1].map(function (k) {
+          var pos = [];
+          for (var i = k; i < 220; i += 2) {
+            var u = 0.06 + 0.92 * i / 220, a = u * Math.PI * 11, r = treeRadius(u) * 1.07;
+            pos.push(Math.cos(a) * r, treeY(u), Math.sin(a) * r);
+          }
+          var geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+          var p = new THREE.Points(geo, new THREE.PointsMaterial({ map: lightTex, size: 0.17,
+            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+          tree.add(p);
+          return p;
+        });
+
         /* ================= main loop (adaptive quality) =================
            Gorgeous first, but frame rate is defended in tiers: resolution
            first, then particle density (points grow slightly to compensate),
@@ -2859,11 +3003,11 @@
           qualityTier = tier;
           document.body.classList.toggle("q-low", tier >= 2);
           var base = Math.min(window.devicePixelRatio || 1, dprMax);
-          var camCap = IS_SMALL ? 1.05 : 1.2;
+          var camCap = 1;
           var tierDpr = [base, IS_SMALL ? 1.05 : 1.2, IS_SMALL ? 0.95 : 1.05,
                          IS_SMALL ? 0.85 : 0.95][tier];
-          var nextDpr = Math.min(base, tierDpr, camRunning ? camCap : 99);
-          var frac = [1, 0.86, 0.7, 0.55][tier] * (camRunning ? 0.82 : 1);
+          var nextDpr = camRunning ? Math.min(base, camCap) : Math.min(base, tierDpr);
+          var frac = [1, 0.86, 0.7, 0.55][tier] * (camRunning ? 0.68 : 1);
           setDrawFrac(dustPoints, Math.min(1, frac + 0.06));
           setDrawFrac(corePoints, frac);
           setDrawFrac(novaPoints, frac);
@@ -2919,7 +3063,7 @@
           /* hand follow, interpolated at render rate between samples */
           if (followSpread !== null && (mode === "GALAXY" || mode === "COMPACT")) {
             spreadTarget += (followSpread - spreadTarget) *
-              (1 - Math.exp(-dt * 11));
+              (1 - Math.exp(-dt * 14));
           }
           if (pointers.size === 0 && camRunning &&
               performance.now() - handRotAt < 200) {
@@ -2929,6 +3073,7 @@
           /* spread: near-critically-damped spring — every state change
              eases in and settles without a jolt or visible overshoot */
           var sK = followSpread !== null ? 36 : 24;      /* softer when switching states,   */
+          if (followSpread !== null) sK = 60;
           var sC = 2 * Math.sqrt(sK) * 1.02;             /* firmer while the hand steers it */
           var accel = (spreadTarget - spread) * sK - spreadVel * sC;
           spreadVel += accel * dt;
@@ -3030,6 +3175,12 @@
           placePhotos(e, t, dt);
           placeGifts(e, t, dt);
           placeOrnaments(e, t);
+          placeFireworks(e, t, dt);
+          strands.forEach(function (p, k) {
+            p.material.opacity = Math.max(0, 1 - e * 1.8) *
+              (reduced ? 0.8 : 0.72 + 0.28 * Math.sin(t * 2.2 + k * Math.PI));
+            p.visible = p.material.opacity > 0.01;
+          });
 
           /* camera: responsive distance + gentle parallax */
           zoomMul += (zoomTarget - zoomMul) * (1 - Math.exp(-dt * 7));
@@ -3044,7 +3195,7 @@
 
           renderer.render(scene, camera);
           /* soft bloom: copy the frame (every 2nd) to a small canvas that CSS blurs + screen-blends */
-          var wantBloom = qualityTier < 2 && !(camRunning && IS_SMALL) && !reduced;
+          var wantBloom = qualityTier < 2 && !camRunning && !reduced;
           if (wantBloom !== bloomOn) {
             bloomOn = wantBloom;
             bloomEl.classList.toggle("off", !wantBloom);
